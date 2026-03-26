@@ -1,4 +1,15 @@
-export const JOB_DATA = [
+import type { Job } from '@/types';
+
+/**
+ * Mock job data for development.
+ *
+ * In a real application, this would come from an API.
+ * Keeping mock data separate from components makes it easier to:
+ * - Swap with real API calls later
+ * - Share data across multiple components
+ * - Test components with different data sets
+ */
+export const JOB_DATA: Job[] = [
   {
     id: 1,
     tipo: "Faxina Residencial",

@@ -1,13 +1,12 @@
-"use client" // Adicione se for um arquivo separado no Next.js App Router
+"use client";
 
-import React from "react";
-import { Search, MapPin, Clock, Star, Map as MapIcon, Bell, Mail, Import } from "lucide-react";
+import { Search, MapPin, Clock, Star, Map as MapIcon, Bell, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ModeToggle } from "@/components/mode-toggle"; // Importe o botão de tema
+import { ModeToggle } from "@/components/mode-toggle";
 import {
   Dialog,
   DialogContent,
@@ -15,7 +14,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { JOB_DATA } from "./JobData";
+import { JOB_DATA } from "@/lib/data/jobs";
 
 export default function BicoVagas() {
   return (
