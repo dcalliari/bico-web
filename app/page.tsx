@@ -72,9 +72,7 @@ export default function BicoVagas() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {JOB_DATA.map((job) => (
             <Card key={job.id} className="overflow-hidden border-none shadow-md hover:shadow-xl transition-all bg-card">
-              <div className="h-32 w-full bg-muted">
-                <img src={job.imagem} alt={job.tipo} className="w-full h-full object-cover opacity-90 hover:opacity-100 transition-opacity" />
-              </div>
+
 
               <CardContent className="p-4">
                 <div className="flex justify-between items-start mb-2">

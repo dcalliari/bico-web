@@ -16,5 +16,4 @@ export interface Job {
   descricaoLonga: string;
   usuario: string;
   avaliacao: number;
-  imagem: string;
 }
