@@ -1,6 +1,7 @@
 "use client";
 
-import { Search, MapPin, Clock, Star, Map as MapIcon, Bell, Mail } from "lucide-react";
+import { useState } from "react";
+import { Search, MapPin, Clock, Star, Map as MapIcon, Bell, Mail, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -15,8 +16,27 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { JOB_DATA } from "@/lib/data/jobs";
+import { useToast } from "@/components/ui/toast";
 
 export default function BicoVagas() {
+  const { toast } = useToast();
+  const [loadingJobId, setLoadingJobId] = useState<number | null>(null);
+  const [openDialogJobId, setOpenDialogJobId] = useState<number | null>(null);
+
+  const handleCandidatura = async (jobId: number, jobTipo: string) => {
+    setLoadingJobId(jobId);
+
+    // Simula envio de dados
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+
+    toast(`Candidatura enviada para "${jobTipo}"!`, "success");
+    setLoadingJobId(null);
+
+    // Fecha o modal após sucesso
+    setTimeout(() => {
+      setOpenDialogJobId(null);
+    }, 500);
+  };
   return (
     // Alterado para bg-background para seguir o tema
     <div className="min-h-screen bg-background text-foreground transition-colors duration-300">
@@ -92,7 +112,7 @@ export default function BicoVagas() {
                 </div>
 
                 <p className="mt-3 text-[12px] text-muted-foreground line-clamp-2 italic">
-                  "{job.descricaoCurta}"
+                  &quot;{job.descricaoCurta}&quot;
                 </p>
               </CardContent>
 
@@ -104,7 +124,7 @@ export default function BicoVagas() {
                   </span>
                 </div>
 
-                <Dialog>
+                <Dialog open={openDialogJobId === job.id} onOpenChange={(open) => setOpenDialogJobId(open ? job.id : null)}>
                   <DialogTrigger asChild>
                     <Button size="sm" className="h-8 text-[11px] bg-orange-500 hover:bg-orange-600 text-white">
                       Ver detalhes
@@ -145,7 +165,20 @@ export default function BicoVagas() {
                       </div>
 
                       <div className="flex gap-3 pt-4">
-                        <Button className="flex-1 bg-orange-500 hover:bg-orange-600 text-white">Quero esse Bico</Button>
+                        <Button
+                          onClick={() => handleCandidatura(job.id, job.tipo)}
+                          disabled={loadingJobId === job.id}
+                          className="flex-1 bg-orange-500 hover:bg-orange-600 text-white"
+                        >
+                          {loadingJobId === job.id ? (
+                            <>
+                              <Loader2 size={16} className="mr-2 animate-spin" />
+                              Enviando...
+                            </>
+                          ) : (
+                            "Quero esse Bico"
+                          )}
+                        </Button>
                         <Button variant="outline" className="flex-1">Compartilhar</Button>
                       </div>
                     </div>
