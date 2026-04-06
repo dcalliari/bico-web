@@ -193,15 +193,6 @@ export default function BicoVagas() {
                             <span className="text-foreground text-base">R${job.valor.toFixed(2)}</span>
                           </div>
                         </div>
-
-
-                        {/*  <h1 className="text-foreground text-2xl font-bold mb-2">Resumo dos seus ganhos:</h1>
-                        <div className="flex flex-col gap-1">
-                          <p className="flex items-center gap-1"><Bus size={15} /><strong className="text-foreground">Transporte (Distância acima de 8km):</strong> +R${job.transporte.toFixed(2)} </p>
-                          <p className="flex items-center gap-1"><Pickaxe size={15} /><strong className="text-foreground">Serviço:</strong> +R${job.valorservico.toFixed(2)} </p>
-                          <p className="flex items-center gap-1"><CircleDollarSign size={15} /><strong className="text-foreground">Taxas da plataforma:</strong> -R$ {job.taxaplataforma.toFixed(2)}</p>
-                          <p className="flex items-center gap-1"><CircleDollarSign size={15} /><strong className="text-foreground">Total líquido:</strong>R${job.valor.toFixed(2)}</p>
-                        </div> */}
                       </div>
 
                       <div className="flex gap-3 pt-4">
