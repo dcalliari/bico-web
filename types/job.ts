@@ -6,6 +6,7 @@
  * to catch errors when accessing job properties.
  */
 export interface Job {
+  taxaplataforma: any;
   id: number;
   tipo: string;
   valor: number;
@@ -16,4 +17,6 @@ export interface Job {
   descricaoLonga: string;
   usuario: string;
   avaliacao: number;
+  transporte: number;
+  valorservico: number;
 }

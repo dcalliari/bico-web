@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Search, MapPin, Clock, Star, Map as MapIcon, Bell, Mail, Loader2 } from "lucide-react";
+import { Search, MapPin, Clock, Star, Map as MapIcon, Bell, Mail, Loader2, Bus, Pickaxe, CircleDollarSign } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +17,8 @@ import {
 } from "@/components/ui/dialog";
 import { JOB_DATA } from "@/lib/data/jobs";
 import { useToast } from "@/components/ui/toast";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+
 
 export default function BicoVagas() {
   const { toast } = useToast();
@@ -97,7 +99,7 @@ export default function BicoVagas() {
               <CardContent className="p-4">
                 <div className="flex justify-between items-start mb-2">
                   <h3 className="font-bold text-sm leading-tight">{job.tipo}</h3>
-                  <span className="text-orange-600 dark:text-orange-500 font-bold text-sm">R$ {job.valor.toFixed(2)}</span>
+                  <span className="text-orange-600 dark:text-orange-500 font-bold text-sm">R${job.valor.toFixed(2)}</span>
                 </div>
 
                 <div className="space-y-1 text-[12px] text-muted-foreground">
@@ -139,7 +141,7 @@ export default function BicoVagas() {
                     <div className="space-y-4">
                       <div className="flex justify-between items-center">
                         <h2 className="text-xl font-bold">{job.tipo}</h2>
-                        <span className="text-xl font-bold text-orange-600">R$ {job.valor.toFixed(2)}</span>
+                        <span className="text-xl font-bold text-orange-600">R${job.valor.toFixed(2)}</span>
                       </div>
 
                       <div className="flex items-center gap-3 bg-muted/50 p-3 rounded-lg">
@@ -159,9 +161,47 @@ export default function BicoVagas() {
                         <p><strong className="text-foreground">📍 Localização:</strong> {job.bairro}</p>
                         <p><strong className="text-foreground">⏰ Horário:</strong> {job.horario}</p>
                         <p className="pt-2 leading-relaxed">
-                          <strong className="text-foreground">Descrição Completa:</strong><br />
+                          <strong className="text-foreground text-base">Descrição:</strong><br />
                           {job.descricaoLonga}
                         </p>
+
+
+
+
+                        <div className="flex flex-col gap-1">
+                          <h1 className="text-foreground text-base font-bold">Resumo dos valores:</h1>
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center">
+                              <p className=" text-black text-base ">Subtotal (serviço):</p>
+                            </div>
+                            <span className=" text-black text-base ">R$ {job.valorservico.toFixed(2)}</span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center">
+                              <p className=" text-black text-base">Transporte (Acima de 8km)</p>
+                            </div>
+                            <span className=" text-black text-base">R$ {job.transporte.toFixed(2)}</span>
+                          </div>
+                          <div className="flex items-center justify-between border-orange-600">
+                            <div className="flex items-center">
+                              <p className=" text-black text-base">Taxa da Plataforma</p>
+                            </div>
+                            <span className=" text-black text-base">- R$ {job.taxaplataforma.toFixed(2)}</span>
+                          </div>
+                          <div className="flex items-center justify-between font-bold">
+                            <p className="text-base text-foreground ">Total</p>
+                            <span className="text-foreground text-base">R${job.valor.toFixed(2)}</span>
+                          </div>
+                        </div>
+
+
+                        {/*  <h1 className="text-foreground text-2xl font-bold mb-2">Resumo dos seus ganhos:</h1>
+                        <div className="flex flex-col gap-1">
+                          <p className="flex items-center gap-1"><Bus size={15} /><strong className="text-foreground">Transporte (Distância acima de 8km):</strong> +R${job.transporte.toFixed(2)} </p>
+                          <p className="flex items-center gap-1"><Pickaxe size={15} /><strong className="text-foreground">Serviço:</strong> +R${job.valorservico.toFixed(2)} </p>
+                          <p className="flex items-center gap-1"><CircleDollarSign size={15} /><strong className="text-foreground">Taxas da plataforma:</strong> -R$ {job.taxaplataforma.toFixed(2)}</p>
+                          <p className="flex items-center gap-1"><CircleDollarSign size={15} /><strong className="text-foreground">Total líquido:</strong>R${job.valor.toFixed(2)}</p>
+                        </div> */}
                       </div>
 
                       <div className="flex gap-3 pt-4">
@@ -188,7 +228,7 @@ export default function BicoVagas() {
             </Card>
           ))}
         </div>
-      </main>
-    </div>
+      </main >
+    </div >
   );
 }
