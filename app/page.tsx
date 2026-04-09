@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Search, MapPin, Clock, Star, Map as MapIcon, Bell, Mail, Loader2, Bus, Pickaxe, CircleDollarSign } from "lucide-react";
+import { Search, MapPin, Clock, Star, Map as MapIcon, Bell, Mail, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -17,7 +17,6 @@ import {
 } from "@/components/ui/dialog";
 import { JOB_DATA } from "@/lib/data/jobs";
 import { useToast } from "@/components/ui/toast";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 
 export default function BicoVagas() {
