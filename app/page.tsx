@@ -171,21 +171,21 @@ export default function BicoVagas() {
                           <h1 className="text-foreground text-base font-bold">Resumo dos valores:</h1>
                           <div className="flex items-center justify-between">
                             <div className="flex items-center">
-                              <p className=" text-black text-base ">Subtotal (serviço):</p>
+                              <p className=" text-black dark:text-white text-base ">Subtotal (serviço):</p>
                             </div>
-                            <span className=" text-black text-base ">R$ {job.valorservico.toFixed(2)}</span>
+                            <span className=" text-black dark:text-white text-base ">R$ {job.valorservico.toFixed(2)}</span>
                           </div>
                           <div className="flex items-center justify-between">
                             <div className="flex items-center">
-                              <p className=" text-black text-base">Transporte (Acima de 8km)</p>
+                              <p className=" text-black dark:text-white text-base">Transporte (Acima de 8km)</p>
                             </div>
-                            <span className=" text-black text-base">R$ {job.transporte.toFixed(2)}</span>
+                            <span className=" text-black dark:text-white text-base">R$ {job.transporte.toFixed(2)}</span>
                           </div>
                           <div className="flex items-center justify-between border-orange-600">
                             <div className="flex items-center">
-                              <p className=" text-black text-base">Taxa da Plataforma</p>
+                              <p className=" text-black dark:text-white text-base">Taxa da Plataforma</p>
                             </div>
-                            <span className=" text-black text-base">- R$ {job.taxaplataforma.toFixed(2)}</span>
+                            <span className=" text-black dark:text-white text-base">- R$ {job.taxaplataforma.toFixed(2)}</span>
                           </div>
                           <div className="flex items-center justify-between font-bold">
                             <p className="text-base text-foreground ">Total</p>
