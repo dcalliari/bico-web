@@ -61,7 +61,6 @@ export default function BicoVagas() {
             <Button variant="outline" size="icon"><MapIcon size={20} /></Button>
             <Button variant="outline" size="icon"><Bell size={20} /></Button>
 
-            {/* BOTAO DE TEMA AQUI */}
             <ModeToggle />
 
             <div className="flex items-center gap-2 border-l pl-4">
