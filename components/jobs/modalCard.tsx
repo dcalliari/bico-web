@@ -17,11 +17,13 @@ export function ModalCard({ job }: ModalCardProps) {
     const [loadingJobId, setLoadingJobId] = useState<number | null>(null);
     const [openDialogJobId, setOpenDialogJobId] = useState<number | null>(null);
 
+    const API_CALL_SIMULATION_TIMEOUT = 1200
+
     const handleCandidatura = async (jobId: number, jobTipo: string) => {
         setLoadingJobId(jobId);
 
         // Simula envio de dados
-        await new Promise((resolve) => setTimeout(resolve, 1200));
+        await new Promise((resolve) => setTimeout(resolve, API_CALL_SIMULATION_TIMEOUT));
 
         toast(`Candidatura enviada para "${jobTipo}"!`, "success");
         setLoadingJobId(null);
