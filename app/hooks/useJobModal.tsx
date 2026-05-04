@@ -6,8 +6,8 @@ export function useJobModal(apiTimeout = 1200) {
   const [loadingJobId, setLoadingJobId] = useState<number | null>(null);
   const [openDialogJobId, setOpenDialogJobId] = useState<number | null>(null);
 
-  const open = (jobId: number) => setOpenDialogJobId(jobId);
-  const close = () => setOpenDialogJobId(null);
+  const openModal = (jobId: number) => setOpenDialogJobId(jobId);
+  const closeModal = () => setOpenDialogJobId(null);
 
   const handleCandidatura = async (jobId: number, jobTipo: string) => {
     setLoadingJobId(jobId);
@@ -25,8 +25,8 @@ export function useJobModal(apiTimeout = 1200) {
   return {
     loadingJobId,
     openDialogJobId,
-    open,
-    close,
+    openModal,
+    closeModal,
     handleCandidatura,
   };
 }

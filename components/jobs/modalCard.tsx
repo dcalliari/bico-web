@@ -13,8 +13,8 @@ export function ModalCard({ job }: ModalCardProps) {
     const {
         loadingJobId,
         openDialogJobId,
-        open: openModal,
-        close: closeModal,
+        openModal,
+        closeModal,
         handleCandidatura,
     } = useJobModal();
 
