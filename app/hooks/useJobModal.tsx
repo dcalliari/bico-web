@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from "react";
 import { useToast } from "@/components/ui/toast";
 
@@ -18,7 +20,7 @@ export function useJobModal(apiTimeout = 1200) {
     setLoadingJobId(null);
 
     setTimeout(() => {
-      close();
+      closeModal();
     }, 500);
   };
 
