@@ -1,40 +1,28 @@
-
-import { useState } from "react";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
-import { useToast } from "../ui/toast";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Loader2, Star } from "lucide-react";
 import { Job } from "@/types";
-
+import { useJobModal } from "@/app/hooks/useJobModal";
 
 interface ModalCardProps {
     job: Job;
 }
 
 export function ModalCard({ job }: ModalCardProps) {
-    const { toast } = useToast();
-    const [loadingJobId, setLoadingJobId] = useState<number | null>(null);
-    const [openDialogJobId, setOpenDialogJobId] = useState<number | null>(null);
+    const {
+        loadingJobId,
+        openDialogJobId,
+        open: openModal,
+        close: closeModal,
+        handleCandidatura,
+    } = useJobModal();
 
-    const API_CALL_SIMULATION_TIMEOUT = 1200
-
-    const handleCandidatura = async (jobId: number, jobTipo: string) => {
-        setLoadingJobId(jobId);
-
-        // Simula envio de dados
-        await new Promise((resolve) => setTimeout(resolve, API_CALL_SIMULATION_TIMEOUT));
-
-        toast(`Candidatura enviada para "${jobTipo}"!`, "success");
-        setLoadingJobId(null);
-
-        // Fecha o modal após sucesso
-        setTimeout(() => {
-            setOpenDialogJobId(null);
-        }, 500);
-    };
     return (
-        <Dialog open={openDialogJobId === job.id} onOpenChange={(open) => setOpenDialogJobId(open ? job.id : null)}>
+        <Dialog
+            open={openDialogJobId === job.id}
+            onOpenChange={(isOpen) => (isOpen ? openModal(job.id) : closeModal())}
+        >
             <DialogTrigger asChild>
                 <Button size="sm" className="h-8 text-[11px] bg-orange-500 hover:bg-orange-600 text-white">
                     Ver detalhes
