@@ -7,6 +7,7 @@
  */
 export interface Job {
   id: number;
+  taxaplataforma: number; // Alterado de Any para Number
   tipo: string;
   valor: number;
   bairro: string;
@@ -16,4 +17,6 @@ export interface Job {
   descricaoLonga: string;
   usuario: string;
   avaliacao: number;
+  transporte: number;
+  valorservico: number;
 }

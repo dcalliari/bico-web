@@ -13,7 +13,7 @@ export const JOB_DATA: Job[] = [
   {
     id: 1,
     tipo: "Faxina Residencial",
-    valor: 150.0,
+    valor: 145.0,
     bairro: "Marco, Belém, PA",
     distancia: "2km de você",
     horario: "Hoje às 14h",
@@ -21,6 +21,9 @@ export const JOB_DATA: Job[] = [
     descricaoLonga: "Limpeza geral de apartamento de 2 quartos, sala, cozinha e banheiro. Requer organização básica e limpeza de pisos e móveis.",
     usuario: "Maria",
     avaliacao: 4.8,
+    transporte: 20.0,
+    valorservico: 130.0,
+    taxaplataforma: 5.0,
   },
     {
     id: 2,
@@ -33,6 +36,9 @@ export const JOB_DATA: Job[] = [
     descricaoLonga: "Manutenção completa de ar-condicionado split, incluindo limpeza de filtros, verificação de refrigerante e lubrificação dos componentes.",
     usuario: "João",
     avaliacao: 4.8,
+    transporte: 15.0, 
+    valorservico: 90.0,
+    taxaplataforma: 5.0,
   },
   {
     id: 3,
@@ -45,6 +51,9 @@ export const JOB_DATA: Job[] = [
     descricaoLonga: "Limpeza geral de piscina, incluindo escovação e tratamento do water.",
     usuario: "Matheus",
     avaliacao: 5.0,
+    transporte: 15.0, 
+    valorservico: 140.0,
+    taxaplataforma: 5.0,
   },
   {
     id: 4,
@@ -57,6 +66,9 @@ export const JOB_DATA: Job[] = [
     descricaoLonga: "Atendimento ao cliente durante eventos, incluindo check-in e check-out, orientação e suporte logístico.",
     usuario: "Joshua",
     avaliacao: 4.7,
+    transporte: 20.0, 
+    valorservico: 165.0,
+    taxaplataforma: 5.0,
   },
   {
     id: 5,
@@ -69,6 +81,9 @@ export const JOB_DATA: Job[] = [
     descricaoLonga: "Serviço de bartender para festa de aniversário, incluindo preparação de coquetéis clássicos e atendimento personalizado aos convidados.",
     usuario: "Lucas",
     avaliacao: 5.0,
+    transporte: 20.0, 
+    valorservico: 125.0,
+    taxaplataforma: 5.0,
   },
   {
     id: 6,
@@ -81,6 +96,9 @@ export const JOB_DATA: Job[] = [
     descricaoLonga: "Serviço de garçom em restaurante, incluindo atendimento aos clientes e entrega de refeições.",
     usuario: "João",
     avaliacao: 4.3,
+    transporte: 15.0, 
+    valorservico: 140.0,
+    taxaplataforma: 5.0,
   },
   {
     id: 7,
@@ -93,6 +111,9 @@ export const JOB_DATA: Job[] = [
     descricaoLonga: "Serviço de segurança para evento, incluindo monitoramento e controle de acesso.",
     usuario: "Matheus",
     avaliacao: 5.0,
+    transporte: 15.0, 
+    valorservico: 190.0,
+    taxaplataforma: 5.0,
   },
   {
     id: 8,
@@ -105,6 +126,9 @@ export const JOB_DATA: Job[] = [
     descricaoLonga: "Aulas de reforço escolar para meu filho do 6º ano.",
     usuario: "Carla",
     avaliacao: 5.0,
+    transporte: 15.0, 
+    valorservico: 80.0,
+    taxaplataforma: 5.0,
   },
   {
     id: 9,
@@ -117,6 +141,9 @@ export const JOB_DATA: Job[] = [
     descricaoLonga: "Passeio recreativo focado em gasto de energia e socialização.",
     usuario: "Beatriz",
     avaliacao: 4.9,
+    transporte: 15.0, 
+    valorservico: 50.0,
+    taxaplataforma: 5.0,
   },
   {
     id: 10,
@@ -129,6 +156,9 @@ export const JOB_DATA: Job[] = [
     descricaoLonga: "Serviço profissional de montagem, ajuste de portas e gavetas.",
     usuario: "Ricardo",
     avaliacao: 4.6,
+    transporte: 20.0, 
+    valorservico: 105.0,
+    taxaplataforma: 5.0,
   },
   {
     id: 11,
@@ -141,6 +171,9 @@ export const JOB_DATA: Job[] = [
     descricaoLonga: "Entrega de 50 fotos editadas em alta resolução. Equipamento profissional incluso.",
     usuario: "Fernanda",
     avaliacao: 5.0,
+    transporte: 25.0, 
+    valorservico: 330.0,
+    taxaplataforma: 5.0,
   },
   {
     id: 12,
@@ -153,6 +186,9 @@ export const JOB_DATA: Job[] = [
     descricaoLonga: "Reparos elétricos em geral, troca de fiação de chuveiro e instalação de luminárias modernas.",
     usuario: "Marcos",
     avaliacao: 4.7,
+    transporte: 15.0, 
+    valorservico: 70.0,
+    taxaplataforma: 5.0,
   },
   {
     id: 13,
@@ -165,6 +201,9 @@ export const JOB_DATA: Job[] = [
     descricaoLonga: "Cozinhar para grupos de até 10 pessoas. queremos alguem especialista em culinária paraense e organização da cozinha.",
     usuario: "Dona Jô",
     avaliacao: 5.0,
+    transporte: 25.0, 
+    valorservico: 200.0,
+    taxaplataforma: 5.0,
   },
   {
     id: 14,
@@ -177,5 +216,8 @@ export const JOB_DATA: Job[] = [
     descricaoLonga: "Serviço completo de manicure e pedicure, incluindo hidratação e esmaltação",
     usuario: "Camila",
     avaliacao: 4.8,
+    transporte: 15.0, 
+    valorservico: 65.0,
+    taxaplataforma: 5.0,
   }
 ];
