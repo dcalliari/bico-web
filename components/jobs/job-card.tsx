@@ -1,8 +1,7 @@
 'use client'
 
-import { Card, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { JOB_DATA } from "@/lib/data/jobs";
-import CardContent from "@mui/material/CardContent";
 import { Clock, MapPin, Star } from "lucide-react";
 
 import { ModalCard } from "./modalCard";
