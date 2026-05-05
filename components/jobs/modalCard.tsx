@@ -4,6 +4,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Loader2, Star } from "lucide-react";
 import { Job } from "@/types";
 import { useJobModal } from "@/app/hooks/useJobModal";
+import { SummaryItem } from "./SummaryItem";
 
 interface ModalCardProps {
     job: Job;
@@ -63,27 +64,27 @@ export function ModalCard({ job }: ModalCardProps) {
 
                         <div className="flex flex-col gap-1">
                             <h1 className="text-foreground text-base font-bold">Resumo dos valores:</h1>
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center">
-                                    <p className=" text-black dark:text-white text-base ">Subtotal (serviço):</p>
-                                </div>
-                                <span className=" text-black dark:text-white text-base ">R$ {job.valorservico.toFixed(2)}</span>
-                            </div>
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center">
-                                    <p className=" text-black dark:text-white text-base">Transporte (Acima de 8km)</p>
-                                </div>
-                                <span className=" text-black dark:text-white text-base">R$ {job.transporte.toFixed(2)}</span>
-                            </div>
-                            <div className="flex items-center justify-between border-orange-600">
-                                <div className="flex items-center">
-                                    <p className=" text-black dark:text-white text-base">Taxa da Plataforma</p>
-                                </div>
-                                <span className=" text-black dark:text-white text-base">- R$ {job.taxaplataforma.toFixed(2)}</span>
-                            </div>
-                            <div className="flex items-center justify-between font-bold">
-                                <p className="text-base text-foreground ">Total</p>
-                                <span className="text-foreground text-base">R${job.valor.toFixed(2)}</span>
+
+                            <SummaryItem
+                                label="Subtotal (serviço):"
+                                value={job.valorservico}
+                            />
+
+                            <SummaryItem
+                                label="Transporte (Acima de 8km)"
+                                value={job.transporte}
+                            />
+
+                            <SummaryItem
+                                label="Taxa da Plataforma"
+                                value={job.taxaplataforma}
+                                isNegative
+                                className="border-orange-600"
+                            />
+
+                            <div className="flex items-center justify-between font-bold mt-1">
+                                <p className="text-base text-foreground">Total</p>
+                                <span className="text-foreground text-base">R$ {job.valor.toFixed(2)}</span>
                             </div>
                         </div>
                     </div>
