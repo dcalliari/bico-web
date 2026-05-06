@@ -1,0 +1,9 @@
+# Bico Web - Cursor Rules
+- Siga `AGENTS.md` como fonte principal de diretrizes deste projeto.
+- Não duplique regras aqui que já existam em `AGENTS.md`.
+
+Regras críticas mínimas:
+1) Antes de codar mudanças de framework, considere breaking changes do Next.js 16 e consulte `node_modules/next/dist/docs/` quando necessário.
+2) Preserve type safety (evite `any` sem justificativa).
+3) Não introduza lógica de negócio complexa em componentes de UI; extraia para hooks/services.
+4) Evite hardcode de valores de negócio (status, categorias, mensagens); centralize em constantes.
