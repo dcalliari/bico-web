@@ -82,6 +82,7 @@ async function request<T>(path: string, options: ApiRequestOptions = {}): Promis
             : res.statusText || 'Erro na requisição';
 
         // centralizado: reagir a 401/403/5xx aqui
+        //falta completar o tratamento de erros
         if (res.status === 401) {    
         }
         if (res.status === 403) {
@@ -92,7 +93,7 @@ async function request<T>(path: string, options: ApiRequestOptions = {}): Promis
         throw new HttpError(res.status, message, parsed);
     }
 
-    if (res.status === 204) return undefined as unknown as T;
+    if (res.status === 204) return undefined as unknown as T; // indica requisição bem sucedida mas sem resposta necessária
 
     return (await parseJsonOrText(res)) as T;
 }
