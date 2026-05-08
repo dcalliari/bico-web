@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Loader2, Star, Clock, MapPin } from "lucide-react";
 import { Job } from "@/types";
-import { useJobModal } from "@/app/hooks/useJobModal";
+import { useJobModal } from "@/hooks/useJobModal";
 import { getCategoryStyles } from "./job-card";
 
 interface ModalCardProps {
@@ -48,7 +48,7 @@ export function ModalCard({ job }: ModalCardProps) {
             </div>
             <div className="text-right shrink-0">
               <span className="text-xl font-bold text-[#F97316] tracking-tight block">R$ {job.valor.toFixed(2)}</span>
-              <span className="text-xs text-slate-500 dark:text-gray-400 mt-1 block flex items-center justify-end gap-1 font-medium"><Clock size={12}/> {job.horario}</span>
+              <span className="text-xs text-slate-500 dark:text-gray-400 mt-1 flex items-center justify-end gap-1 font-medium"><Clock size={12}/> {job.horario}</span>
             </div>
           </div>
 
