@@ -1,12 +1,20 @@
-class HttpError extends Error {
+export interface ApiError {
+    message: string;
     status: number;
-    data: unknown;
+    details?: unknown;
+}
 
-    constructor(status: number, message: string, data: unknown) {
-        super(message);
+class HttpError extends Error {
+    error: ApiError;
+    status: number;
+    details?: unknown;
+
+    constructor(error: ApiError) {
+        super(error.message);
         this.name = "HttpError";
-        this.status = status;
-        this.data = data;
+        this.error = error;
+        this.status = error.status;
+        this.details = error.details;
         Object.setPrototypeOf(this, HttpError.prototype);
     }
 }
@@ -18,6 +26,7 @@ export type ApiRequestOptions = {
     token?: string | null;
 };
 
+// Base da API configuravel por ambiente (fallback para dev local).
 const TOKEN_KEY = "bico:jwt-token";
 const DEFAULT_BASE_URL = "http://localhost:8080";
 
@@ -57,6 +66,7 @@ async function parseJsonOrText(response: Response) {
 }
 
 async function request<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+    // Wrapper unico de fetch para concentrar comportamento da API.
     const headers = new Headers(options.headers);
 
     const bodyIsForm = options.body instanceof FormData;
@@ -64,33 +74,54 @@ async function request<T>(path: string, options: ApiRequestOptions = {}): Promis
         headers.set("Content-Type", "application/json");
     }
 
+    // Suporte a JWT: usa token passado na chamada ou salvo no localStorage.
     const token = options.token ?? getToken();
     if (token) headers.set("Authorization", `Bearer ${token}`);
 
-    const res = await fetch(buildUrl(path), {
-        method: options.method ?? "GET",
-        headers,
-        body: bodyIsForm || typeof options.body === "string" || options.body === undefined
-            ? (options.body as BodyInit)
-            : JSON.stringify(options.body),
-    });
+    let res: Response;
+    try {
+        res = await fetch(buildUrl(path), {
+            method: options.method ?? "GET",
+            headers,
+            body: bodyIsForm || typeof options.body === "string" || options.body === undefined
+                ? (options.body as BodyInit)
+                : JSON.stringify(options.body),
+        });
+    } catch (error: unknown) {
+        throw new HttpError({
+            message: "Falha de conexão com o servidor",
+            status: 0,
+            details: error,
+        });
+    }
 
     if (!res.ok) {
         const parsed = await parseJsonOrText(res).catch(() => null);
-        const message = parsed && typeof parsed === "object" && 'message' in parsed
-            ? (parsed as any).message
+        const message = parsed && typeof parsed === "object" && 'message' in parsed && typeof parsed.message === "string"
+            ? parsed.message
             : res.statusText || 'Erro na requisição';
 
-        // centralizado: reagir a 401/403/5xx aqui
-        //falta completar o tratamento de erros
-        if (res.status === 401) {    
+        // Tratamento centralizado de erros HTTP (401, 403, 5xx).
+        if (res.status === 401) {
+            clearToken();
+            window.location.href = "/login"; // redireciona para a página de login
         }
         if (res.status === 403) {
+            // lógica para lidar com erro 403
+            // exibir mensagem de falta de autorização para o usuário
+            alert("Você não tem permissão para acessar esta página.");
         }
-        if (res.status >= 500) {    
+        if (res.status >= 500) {
+            // lógica para lidar com erro 500
+            // exibir mensagem de erro do servidor para o usuário
+            alert("Erro ao processar a requisição. Por favor, tente novamente mais tarde.");
         }
 
-        throw new HttpError(res.status, message, parsed);
+        throw new HttpError({
+            message,
+            status: res.status,
+            details: parsed ?? undefined,
+        });
     }
 
     if (res.status === 204) return undefined as unknown as T; // indica requisição bem sucedida mas sem resposta necessária
@@ -100,6 +131,7 @@ async function request<T>(path: string, options: ApiRequestOptions = {}): Promis
 
 export const apiClient = {
     request,
+    // Respostas tipadas com generics para manter type safety no consumo.
     get<T>(path: string, opts?: Omit<ApiRequestOptions, 'method'>) {
         return request<T>(path, { ...(opts ?? {}), method: 'GET' });
     },

@@ -1,6 +1,7 @@
 import { NavBar } from "@/components/layout/navbar";
 import { Categorias } from "@/components/jobs/category-bar";
 import { JobCard } from "@/components/jobs/job-card";
+import { apiClient } from "@/lib/api/client";
 
 export default function BicoVagas() {
   return (
