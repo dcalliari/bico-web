@@ -7,10 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-plus-jakarta);
-  --font-body: var(--font-manrope);
+  --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-plus-jakarta);
+  --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -19,6 +18,11 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -40,250 +44,93 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-2xl: calc(var(--radius) * 1.8);
-
-  /* Stitch Design Tokens */
-  --color-surface: var(--surface);
-  --color-surface-low: var(--surface-container-low);
-  --color-surface-container: var(--surface-container);
-  --color-surface-high: var(--surface-container-high);
-  --color-surface-highest: var(--surface-container-highest);
-  --color-surface-lowest: var(--surface-container-lowest);
-  --color-surface-variant: var(--surface-variant);
-  --color-on-surface: var(--on-surface);
-  --color-on-surface-variant: var(--on-surface-variant);
-  --color-primary-container: var(--primary-container);
-  --color-on-primary: var(--on-primary);
-  --color-secondary-container: var(--secondary-container);
-  --color-on-secondary: var(--on-secondary);
-  --color-tertiary: var(--tertiary);
-  --color-outline: var(--outline);
-  --color-outline-variant: var(--outline-variant);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 :root {
-  /* Light mode fallback — not the primary theme */
-  --background: #f5f0ec;
-  --foreground: #1a0a00;
-  --card: #fff8f4;
-  --card-foreground: #1a0a00;
-  --popover: #fff8f4;
-  --popover-foreground: #1a0a00;
-  --primary: #f97316;
-  --primary-foreground: #ffffff;
-  --secondary: #1e3a8a;
-  --secondary-foreground: #ffffff;
-  --muted: #f0ebe6;
-  --muted-foreground: #7a5a48;
-  --accent: #fff0e6;
-  --accent-foreground: #f97316;
-  --destructive: #dc2626;
-  --border: rgba(0,0,0,0.08);
-  --input: rgba(0,0,0,0.06);
-  --ring: #f97316;
-  --radius: 0.5rem;
-  --sidebar: #fff8f4;
-  --sidebar-foreground: #1a0a00;
-  --sidebar-primary: #f97316;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #fff0e6;
-  --sidebar-accent-foreground: #f97316;
-  --sidebar-border: rgba(0,0,0,0.08);
-  --sidebar-ring: #f97316;
-
-  /* Surface tokens */
-  --surface: #f5f0ec;
-  --surface-container-lowest: #ffffff;
-  --surface-container-low: #f0ebe6;
-  --surface-container: #ebe5e0;
-  --surface-container-high: #e5dfd9;
-  --surface-container-highest: #dfd9d3;
-  --surface-variant: #e8ddd5;
-  --on-surface: #1a0a00;
-  --on-surface-variant: #7a5a48;
-  --primary-container: #ffdbca;
-  --on-primary: #552100;
-  --secondary-container: #dce1ff;
-  --on-secondary: #05297a;
-  --tertiary: #006494;
-  --outline: #a78b7d;
-  --outline-variant: rgba(88, 66, 55, 0.15);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
 }
 
 .dark {
-  /* Stitch "Tropical Glass Editorial" — Dark Mode */
-  --background: #0b1326;
-  --foreground: #dae2fd;
-  --card: #171f33;
-  --card-foreground: #dae2fd;
-  --popover: #171f33;
-  --popover-foreground: #dae2fd;
-  --primary: #ffb690;
-  --primary-foreground: #552100;
-  --secondary: #b6c4ff;
-  --secondary-foreground: #05297a;
-  --muted: #222a3d;
-  --muted-foreground: #e0c0b1;
-  --accent: #264191;
-  --accent-foreground: #b6c4ff;
-  --destructive: #ffb4ab;
-  --border: rgba(167, 139, 125, 0.15);
-  --input: rgba(255, 255, 255, 0.06);
-  --ring: #ffb690;
-  --sidebar: #131b2e;
-  --sidebar-foreground: #dae2fd;
-  --sidebar-primary: #ffb690;
-  --sidebar-primary-foreground: #552100;
-  --sidebar-accent: #222a3d;
-  --sidebar-accent-foreground: #dae2fd;
-  --sidebar-border: rgba(167, 139, 125, 0.1);
-  --sidebar-ring: #ffb690;
-
-  /* Surface tiers — depth via tonal shift, no borders */
-  --surface: #0b1326;
-  --surface-container-lowest: #060e20;
-  --surface-container-low: #131b2e;
-  --surface-container: #171f33;
-  --surface-container-high: #222a3d;
-  --surface-container-highest: #2d3449;
-  --surface-variant: #2d3449;
-  --on-surface: #dae2fd;
-  --on-surface-variant: #e0c0b1;
-  --primary-container: #f97316;
-  --on-primary: #552100;
-  --secondary-container: #264191;
-  --on-secondary: #05297a;
-  --tertiary: #93ccff;
-  --outline: #a78b7d;
-  --outline-variant: rgba(167, 139, 125, 0.15);
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
 }
 
-/* ─── Global Base ─────────────────────────────────────────── */
 @layer base {
-  * {
-    @apply border-border;
+  :root {
+    --background: 0 0% 100%;
+    --card: 0 0% 100%;
+    --muted: 210 40% 96.1%;
+    --foreground: 222.2 84% 4.9%;
   }
 
-  html {
-    @apply h-full;
-  }
-
-  body {
-    @apply bg-background text-foreground antialiased min-h-full;
-    font-family: var(--font-manrope), var(--font-plus-jakarta), system-ui, sans-serif;
-  }
-
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-plus-jakarta), system-ui, sans-serif;
-  }
-}
-
-/* ─── Custom Utilities ────────────────────────────────────── */
-@layer utilities {
-
-  /* Primary CTA — solid orange */
-  .gradient-amazon-sun {
-    background: #f97316;
-  }
-
-  .dark .gradient-amazon-sun {
-    background: #f97316;
-  }
-
-  /* Glassmorphism — navbar & modals */
-  .glass-nav {
-    /* Light mode: clean white glass */
-    background: rgba(255, 251, 248, 0.88);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-    box-shadow: 0 1px 12px rgba(0, 0, 0, 0.06);
-  }
-
-  /* Dark mode glass */
-  .dark .glass-nav {
-    background: rgba(23, 31, 51, 0.80);
-    border-bottom: 1px solid rgba(167, 139, 125, 0.10);
-    box-shadow: none;
-  }
-
-  /* Surface layers */
-  .bg-surface { background-color: var(--surface); }
-  .bg-surface-low { background-color: var(--surface-container-low); }
-  .bg-surface-container { background-color: var(--surface-container); }
-  .bg-surface-high { background-color: var(--surface-container-high); }
-  .bg-surface-highest { background-color: var(--surface-container-highest); }
-  .bg-surface-lowest { background-color: var(--surface-container-lowest); }
-  .bg-surface-variant { background-color: var(--surface-variant); }
-
-  /* Ghost border fallback */
-  .border-ghost {
-    border: 1px solid var(--outline-variant);
-  }
-
-  /* Ambient shadow — subtle in light, diffused in dark */
-  .shadow-ambient {
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-  }
-
-  .dark .shadow-ambient {
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
-  }
-
-  /* Primary glow on focus */
-  .glow-primary {
-    box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.25), 0 0 16px rgba(249, 115, 22, 0.12);
-  }
-
-  /* Category label style */
-  .label-category {
-    font-family: var(--font-manrope), sans-serif;
-    font-size: 0.625rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-  }
-
-  /* Scroll snap for category bar */
-  .scroll-snap-x {
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .scroll-snap-start {
-    scroll-snap-align: start;
-  }
-
-  /* Hide scrollbar but keep scroll */
-  .no-scrollbar {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* Primary color text */
-  .text-primary-orange {
-    color: #f97316;
-  }
-
-  /* Outline variant border */
-  .border-outline-variant {
-    border-color: var(--outline-variant);
-  }
-
-  /* On-surface-variant text */
-  .text-on-surface-variant {
-    color: var(--on-surface-variant);
-  }
-
-  /* On-surface text */
-  .text-on-surface {
-    color: var(--on-surface);
-  }
-
-  /* Tertiary text */
-  .text-tertiary {
-    color: var(--tertiary);
+  .dark {
+    /* Tons de preto/zinc profundos para o seu projeto */
+    --background: 240 10% 3.9%; 
+    --card: 240 10% 3.9%;
+    --muted: 240 3.7% 15.9%;
+    --foreground: 0 0% 98%;
+    --border: 240 3.7% 15.9%;
   }
 }

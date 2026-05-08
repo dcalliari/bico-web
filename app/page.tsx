@@ -1,8 +1,8 @@
-import { HeroSection } from "@/components/jobs/hero-section";
-import { Categorias } from "@/components/jobs/category-bar";
-import { JobCard } from "@/components/jobs/job-card";
-import { BottomNav } from "@/components/layout/bottom-nav";
-import { NavBar } from "@/components/layout/navbar";
+import { HeroSection } from "@/components/features/jobs/HeroSection";
+import { Categorias } from "@/components/features/jobs/Categorias";
+import { JobCard } from "@/components/features/jobs/JobCard";
+import { BottomNav } from "@/components/layout/BottomNav";
+import { NavBar } from "@/components/layout/NavBar";
 
 export default function BicoVagas() {
   return (
