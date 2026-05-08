@@ -1,42 +1,27 @@
-import { Button } from "@/components/ui/button";
-import { ChevronRight, Sparkles } from "lucide-react";
+import { Zap, ChevronDown, MapPin } from "lucide-react";
 
 export function HeroSection() {
   return (
-    <section className="bg-surface-low">
-      <div className="max-w-[1280px] mx-auto px-6 py-14">
-        <div className="max-w-2xl">
-          <div className="flex items-center gap-2 mb-4">
-            <Sparkles size={16} className="text-primary-orange" />
-            <span className="label-category text-on-surface-variant tracking-widest">
-              OPORTUNIDADES EM BELEM DO PARA
-            </span>
+    <section className="container mx-auto px-4 mt-8">
+      {/* --- CABECALHO DA LISTAGEM --- */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 mt-2">
+        <div className="flex items-start gap-2">
+          <Zap className="text-blue-500 fill-blue-500 mt-1" size={24} />
+          <div>
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight transition-colors">
+              Encontre Trabalho Rápido
+            </h2>
+            <p className="text-slate-500 dark:text-gray-400 text-sm mt-0.5 transition-colors">Serviços próximos a você</p>
           </div>
-          <h1 className="text-4xl md:text-5xl font-extrabold leading-tight text-on-surface mb-4">
-            Encontre seu <span className="italic text-primary-orange">Bico Perfeito</span>
-          </h1>
-          <p
-            className="text-on-surface-variant text-lg leading-relaxed mb-8"
-            style={{ fontFamily: "var(--font-manrope)" }}
-          >
-            Conectando os melhores talentos de Belem a oportunidades imediatas.
-            Ganhe dinheiro extra com o que voce faz de melhor.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Button
-              className="gradient-amazon-sun text-white font-bold px-8 py-3 rounded-xl hover:opacity-90 transition-opacity text-sm border-0"
-              style={{ color: "#552100" }}
-            >
-              Explorar Vagas
-              <ChevronRight className="ml-1" size={16} />
-            </Button>
-            <Button
-              variant="outline"
-              className="border-outline-variant text-on-surface hover:bg-surface-high rounded-xl px-8 py-3 text-sm"
-            >
-              Publicar um Bico
-            </Button>
-          </div>
+        </div>
+
+        <div className="flex items-center gap-3 mt-4 sm:mt-0">
+          <button className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-[#334155] border border-slate-200 dark:border-[#334155] bg-white dark:bg-[#1E293B] px-3 py-2 rounded-lg transition-colors shadow-sm dark:shadow-none">
+            Ordenar por <ChevronDown size={14} className="text-slate-400 dark:text-gray-500" />
+          </button>
+          <button className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-[#334155] border border-slate-200 dark:border-[#334155] bg-white dark:bg-[#1E293B] px-3 py-2 rounded-lg transition-colors shadow-sm dark:shadow-none">
+            <MapPin size={14} className="text-slate-400 dark:text-gray-500" /> Belém, PA <ChevronDown size={14} className="text-slate-400 dark:text-gray-500" />
+          </button>
         </div>
       </div>
     </section>

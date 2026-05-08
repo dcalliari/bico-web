@@ -2,23 +2,17 @@
 
 import { useState } from "react";
 import {
-  Home,
-  Search,
-  FileText,
-  User,
   CheckCircle2,
   XCircle,
   Clock,
   ChevronRight,
   MapPin,
   Star,
-  Bell,
-  Mail,
 } from "lucide-react";
-import { ModeToggle } from "@/components/mode-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { NavBar } from "@/components/layout/navbar";
+import { BottomNav } from "@/components/layout/bottom-nav";
 
 const STATUS = {
   APROVADO: "aprovado",
@@ -112,26 +106,26 @@ const STATUS_CONFIG: Record<
   aprovado: {
     label: "APROVADO",
     icon: CheckCircle2,
-    colorClass: "text-tertiary",
-    bgClass: "bg-surface-high",
+    colorClass: "text-green-600 dark:text-green-500",
+    bgClass: "bg-green-100 dark:bg-green-500/20",
   },
   reprovado: {
     label: "REPROVADO",
     icon: XCircle,
-    colorClass: "text-destructive",
-    bgClass: "bg-surface-high",
+    colorClass: "text-red-600 dark:text-red-500",
+    bgClass: "bg-red-100 dark:bg-red-500/20",
   },
   pendente: {
     label: "EM ANÁLISE",
     icon: Clock,
-    colorClass: "text-on-surface-variant",
-    bgClass: "bg-surface-high",
+    colorClass: "text-slate-600 dark:text-gray-400",
+    bgClass: "bg-slate-100 dark:bg-slate-700/50",
   },
   em_andamento: {
     label: "EM ANDAMENTO",
     icon: Clock,
-    colorClass: "text-primary",
-    bgClass: "bg-surface-high",
+    colorClass: "text-[#2563EB] dark:text-[#3B82F6]",
+    bgClass: "bg-blue-100 dark:bg-blue-500/20",
   },
 };
 
@@ -146,7 +140,6 @@ const FILTER_TABS = [
 type FilterType = (typeof FILTER_TABS)[number]["value"];
 
 export default function MinhasCandidaturas() {
-  const [activeNav, setActiveNav] = useState("vagas");
   const [activeFilter, setActiveFilter] = useState<FilterType>("todas");
 
   const filtered =
@@ -159,285 +152,168 @@ export default function MinhasCandidaturas() {
   ).length;
 
   return (
-    <div className="min-h-screen bg-surface text-on-surface transition-colors duration-300">
-
-      {/* ── NAVBAR ── */}
-      <nav className="glass-nav sticky top-0 z-50 px-6 py-3">
-        <div className="max-w-[1280px] mx-auto flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-1 shrink-0">
-            <span className="font-extrabold text-2xl tracking-tight" style={{ color: "#f97316" }}>
-              Bico
-            </span>
-            <span className="font-extrabold text-2xl tracking-tight text-on-surface">
-              Vagas
-            </span>
-            <span className="ml-1.5 text-xs font-bold label-category text-tertiary bg-surface-high px-2 py-0.5 rounded-full">
-              BELÉM PA
-            </span>
-          </Link>
-
-          <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="text-on-surface-variant hover:text-on-surface hover:bg-surface-high rounded-xl"
-            >
-              <Mail size={18} />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="text-on-surface-variant hover:text-on-surface hover:bg-surface-high rounded-xl"
-            >
-              <Bell size={18} />
-            </Button>
-            <ModeToggle />
-            <div className="w-px h-6 bg-outline-variant mx-1" />
-            <div className="flex items-center gap-2">
-              <Avatar className="h-8 w-8 ring-2 ring-primary-container/40">
-                <AvatarImage src="https://github.com/shadcn.png" />
-                <AvatarFallback className="bg-surface-high text-on-surface text-xs font-bold">
-                  DG
-                </AvatarFallback>
-              </Avatar>
-              <span className="text-sm font-semibold hidden sm:inline text-on-surface">
-                Daniel G.
-              </span>
-            </div>
-          </div>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-slate-50 dark:bg-[#0F172A] text-slate-800 dark:text-slate-200 font-sans transition-colors duration-300 pb-24">
+      <NavBar />
 
       {/* ── HEADER ── */}
-      <section className="bg-surface-low">
-        <div className="max-w-[1280px] mx-auto px-6 py-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-              <span className="label-category text-on-surface-variant tracking-widest block mb-3">
-                MEU PAINEL
-              </span>
-              <h1 className="text-3xl md:text-4xl font-extrabold text-on-surface leading-tight">
-                Minhas{" "}
-                <span
-                  className="italic"
-                  style={{ color: "#f97316" }}
-                >
-                  Candidaturas
-                </span>
-              </h1>
-              <p
-                className="text-on-surface-variant mt-2 text-base"
-                style={{ fontFamily: "var(--font-manrope)" }}
-              >
-                Você possui{" "}
-                <strong className="text-on-surface">{totalEmCurso} bicos</strong>{" "}
-                em andamento na região de Belém.
-              </p>
-            </div>
+      <section className="container mx-auto px-4 mt-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-8 mt-2">
+          <div>
+            <span className="text-xs font-bold tracking-widest text-slate-500 dark:text-gray-400 uppercase block mb-3 transition-colors">
+              MEU PAINEL
+            </span>
+            <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white leading-tight transition-colors">
+              Minhas <span className="italic text-[#F97316]">Candidaturas</span>
+            </h1>
+            <p className="text-slate-500 dark:text-gray-400 mt-2 text-base transition-colors">
+              Você possui <strong className="text-slate-900 dark:text-white transition-colors">{totalEmCurso} bicos</strong> em andamento na região de Belém.
+            </p>
+          </div>
 
-            {/* Stats cards */}
-            <div className="flex gap-3">
-              {[
-                { label: "Aprovadas", count: CANDIDATURAS.filter((c) => c.status === STATUS.APROVADO).length, color: "text-tertiary" },
-                { label: "Em Análise", count: CANDIDATURAS.filter((c) => c.status === STATUS.PENDENTE).length, color: "text-primary" },
-                { label: "Reprovadas", count: CANDIDATURAS.filter((c) => c.status === STATUS.REPROVADO).length, color: "text-destructive" },
-              ].map(({ label, count, color }) => (
-                <div key={label} className="bg-surface-high rounded-2xl px-4 py-3 text-center min-w-[72px]">
-                  <p className={`text-2xl font-extrabold ${color}`}>{count}</p>
-                  <p className="label-category text-on-surface-variant mt-0.5">{label}</p>
-                </div>
-              ))}
-            </div>
+          {/* Stats cards */}
+          <div className="flex gap-3 overflow-x-auto pb-2 sm:pb-0 no-scrollbar">
+            {[
+              { label: "Aprovadas", count: CANDIDATURAS.filter((c) => c.status === STATUS.APROVADO).length, color: "text-green-600 dark:text-green-500" },
+              { label: "Em Análise", count: CANDIDATURAS.filter((c) => c.status === STATUS.PENDENTE).length, color: "text-[#2563EB] dark:text-[#3B82F6]" },
+              { label: "Reprovadas", count: CANDIDATURAS.filter((c) => c.status === STATUS.REPROVADO).length, color: "text-red-600 dark:text-red-500" },
+            ].map(({ label, count, color }) => (
+              <div key={label} className="bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/50 rounded-2xl px-5 py-3 text-center min-w-[80px] shadow-sm dark:shadow-none transition-colors">
+                <p className={`text-2xl font-extrabold ${color}`}>{count}</p>
+                <p className="text-[10px] font-bold text-slate-500 dark:text-gray-400 mt-0.5 uppercase tracking-wider">{label}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* ── FILTER TABS ── */}
-      <div className="bg-surface sticky top-[57px] z-40 border-b border-outline-variant/30">
-        <div className="max-w-[1280px] mx-auto px-6">
-          <div className="flex gap-2 py-3 overflow-x-auto no-scrollbar">
-            {FILTER_TABS.map(({ label, value }) => (
-              <button
-                key={value}
-                onClick={() => setActiveFilter(value)}
-                className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold label-category transition-all duration-200 ${
-                  activeFilter === value
-                    ? "text-on-primary"
-                    : "bg-surface-high text-on-surface-variant hover:bg-surface-highest hover:text-on-surface"
-                }`}
-                style={
-                  activeFilter === value
-                    ? { background: "#f97316", color: "#ffffff" }
-                    : {}
-                }
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+      <div className="container mx-auto px-4 sticky top-[73px] md:top-[88px] z-40 bg-slate-50/80 dark:bg-[#0F172A]/80 backdrop-blur-md">
+        <div className="flex gap-2 sm:gap-3 py-6 overflow-x-auto no-scrollbar items-center">
+          {FILTER_TABS.map(({ label, value }) => (
+            <button
+              key={value}
+              onClick={() => setActiveFilter(value)}
+              className={`px-5 py-2 rounded-full font-medium text-sm whitespace-nowrap transition-colors ${
+                activeFilter === value
+                  ? "bg-[#2563EB] text-white shadow-sm shadow-blue-900/20 hover:bg-blue-700"
+                  : "bg-white dark:bg-[#1E293B] text-slate-600 dark:text-gray-300 hover:bg-slate-50 dark:hover:bg-[#334155] hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700/30 shadow-sm dark:shadow-none"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       </div>
 
       {/* ── LIST ── */}
-      <main className="bg-surface-low">
-        <div className="max-w-[1280px] mx-auto px-6 py-8">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-base font-bold text-on-surface italic">
-              {filtered.length} resultado{filtered.length !== 1 ? "s" : ""}
-            </h2>
-          </div>
+      <main className="container mx-auto px-4 pb-12">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-base font-bold text-slate-800 dark:text-gray-200 transition-colors">
+            {filtered.length} resultado{filtered.length !== 1 ? "s" : ""}
+          </h2>
+        </div>
 
-          <div className="flex flex-col gap-4">
-            {filtered.map((candidatura) => {
-              const cfg = STATUS_CONFIG[candidatura.status];
-              const Icon = cfg.icon;
-              const isReprovado = candidatura.status === STATUS.REPROVADO;
+        <div className="flex flex-col gap-4">
+          {filtered.map((candidatura) => {
+            const cfg = STATUS_CONFIG[candidatura.status];
+            const Icon = cfg.icon;
+            const isReprovado = candidatura.status === STATUS.REPROVADO;
 
-              return (
-                <div
-                  key={candidatura.id}
-                  className={`group bg-surface-high rounded-2xl p-5 transition-all duration-300 hover:bg-surface-highest ${
-                    isReprovado ? "opacity-70 hover:opacity-90" : ""
-                  }`}
-                  style={{
-                    outline: "1px solid transparent",
-                    transition: "background-color 0.25s, outline-color 0.25s",
-                  }}
-                  onMouseEnter={(e) =>
-                    !isReprovado &&
-                    ((e.currentTarget as HTMLDivElement).style.outlineColor =
-                      "rgba(249, 115, 22, 0.30)")
-                  }
-                  onMouseLeave={(e) =>
-                    ((e.currentTarget as HTMLDivElement).style.outlineColor =
-                      "transparent")
-                  }
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                    {/* Avatar */}
-                    <Avatar className="h-12 w-12 shrink-0">
-                      <AvatarFallback className="bg-surface-highest text-on-surface text-base font-bold">
-                        {candidatura.empresa.slice(0, 2)}
-                      </AvatarFallback>
-                    </Avatar>
+            return (
+              <div
+                key={candidatura.id}
+                className={`group bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-[#334155]/50 rounded-2xl p-5 shadow-sm hover:border-slate-300 dark:hover:border-[#475569] transition-all flex flex-col ${
+                  isReprovado ? "opacity-70 hover:opacity-90" : ""
+                }`}
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                  {/* Avatar */}
+                  <Avatar className="h-12 w-12 shrink-0 border border-slate-200 dark:border-[#334155]">
+                    <AvatarFallback className="bg-slate-100 dark:bg-[#0F172A] text-slate-700 dark:text-gray-300 text-base font-bold transition-colors">
+                      {candidatura.empresa.slice(0, 2).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
 
-                    {/* Info */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <h3 className="font-bold text-on-surface text-base leading-snug">
-                          {candidatura.vaga}
-                        </h3>
-                        <span
-                          className={`flex items-center gap-1 label-category px-2 py-0.5 rounded-full text-[10px] ${cfg.colorClass} ${cfg.bgClass}`}
-                        >
-                          <Icon size={10} />
-                          {cfg.label}
-                        </span>
-                      </div>
-
-                      <p className="text-sm font-semibold text-on-surface-variant mb-2">
-                        {candidatura.empresa}
-                      </p>
-
-                      <div className="flex flex-wrap items-center gap-3 text-xs text-on-surface-variant">
-                        <span className="flex items-center gap-1">
-                          <MapPin size={11} style={{ color: "#f97316" }} />
-                          {candidatura.bairro}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <Clock size={11} style={{ color: "#f97316" }} />
-                          {candidatura.data}
-                        </span>
-                        {candidatura.avaliacao && (
-                          <span className="flex items-center gap-1">
-                            <Star size={11} className="fill-yellow-400 text-yellow-400" />
-                            {candidatura.avaliacao}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Motivo reprovação */}
-                      {isReprovado && candidatura.motivo && (
-                        <div className="mt-3 p-3 bg-surface-lowest rounded-xl border border-outline-variant">
-                          <p
-                            className="text-xs text-on-surface-variant italic leading-relaxed"
-                            style={{ fontFamily: "var(--font-manrope)" }}
-                          >
-                            &ldquo;{candidatura.motivo}&rdquo;
-                          </p>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Value + Action */}
-                    <div className="flex sm:flex-col items-center sm:items-end gap-3 sm:gap-2 shrink-0">
+                  {/* Info */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                      <h3 className="font-bold text-slate-900 dark:text-white text-[15px] leading-snug transition-colors">
+                        {candidatura.vaga}
+                      </h3>
                       <span
-                        className="text-xl font-extrabold tabular-nums"
-                        style={{ color: "#f97316" }}
+                        className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider ${cfg.colorClass} ${cfg.bgClass}`}
                       >
-                        R${candidatura.valor}
+                        <Icon size={10} />
+                        {cfg.label}
                       </span>
-                      {!isReprovado && (
-                        <button
-                          className="flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-lg hover:opacity-90 transition-opacity"
-                          style={{
-                            background: "#f97316",
-                            color: "#ffffff",
-                          }}
-                        >
-                          Detalhes
-                          <ChevronRight size={14} />
-                        </button>
+                    </div>
+
+                    <p className="text-sm font-semibold text-slate-600 dark:text-gray-400 mb-2 transition-colors">
+                      {candidatura.empresa}
+                    </p>
+
+                    <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-500 dark:text-gray-400 transition-colors">
+                      <span className="flex items-center gap-1.5">
+                        <MapPin size={13} className="text-slate-400 dark:text-gray-500" />
+                        {candidatura.bairro}
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <Clock size={13} className="text-slate-400 dark:text-gray-500" />
+                        {candidatura.data}
+                      </span>
+                      {candidatura.avaliacao && (
+                        <span className="flex items-center gap-1">
+                          <Star size={11} className="fill-yellow-500 text-yellow-500" />
+                          {candidatura.avaliacao}
+                        </span>
                       )}
                     </div>
+
+                    {/* Motivo reprovação */}
+                    {isReprovado && candidatura.motivo && (
+                      <div className="mt-3 p-3 bg-slate-50 dark:bg-[#0F172A] rounded-xl border border-slate-200 dark:border-[#334155]/50 transition-colors">
+                        <p className="text-xs text-slate-600 dark:text-gray-400 leading-relaxed transition-colors">
+                          &ldquo;{candidatura.motivo}&rdquo;
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Value + Action */}
+                  <div className="flex sm:flex-col items-center sm:items-end gap-3 sm:gap-2 shrink-0">
+                    <span className="text-[17px] font-extrabold text-[#F97316] tracking-tight tabular-nums">
+                      R$ {candidatura.valor.toFixed(2)}
+                    </span>
+                    {!isReprovado && (
+                      <button className="flex items-center gap-1 h-8 px-3.5 text-[12px] font-semibold bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg shadow-sm shadow-orange-500/20 dark:shadow-orange-900/20 group-hover:shadow-orange-500/30 transition-all">
+                        Detalhes
+                        <ChevronRight size={14} />
+                      </button>
+                    )}
                   </div>
                 </div>
-              );
-            })}
-          </div>
-
-          {/* Empty state */}
-          {filtered.length === 0 && (
-            <div className="text-center py-20">
-              <p className="text-4xl mb-3">🤷</p>
-              <p className="text-on-surface font-bold text-lg">Nenhum resultado</p>
-              <p className="text-on-surface-variant text-sm mt-1">
-                Tente outro filtro ou{" "}
-                <Link href="/" className="text-primary hover:underline font-semibold">
-                  explore novas vagas
-                </Link>
-                .
-              </p>
-            </div>
-          )}
+              </div>
+            );
+          })}
         </div>
+
+        {/* Empty state */}
+        {filtered.length === 0 && (
+          <div className="text-center py-20">
+            <p className="text-4xl mb-3">🤷</p>
+            <p className="text-slate-900 dark:text-white font-bold text-lg transition-colors">Nenhum resultado</p>
+            <p className="text-slate-500 dark:text-gray-400 text-sm mt-1 transition-colors">
+              Tente outro filtro ou{" "}
+              <Link href="/" className="text-[#2563EB] hover:underline font-semibold">
+                explore novas vagas
+              </Link>
+              .
+            </p>
+          </div>
+        )}
       </main>
 
-      {/* ── BOTTOM NAV (mobile) ── */}
-      <nav className="glass-nav fixed bottom-0 left-0 right-0 z-50 flex md:hidden items-center justify-around px-4 py-2">
-        {[
-          { id: "inicio", icon: Home, label: "Início", href: "/" },
-          { id: "busca", icon: Search, label: "Busca", href: "/" },
-          { id: "vagas", icon: FileText, label: "Candidaturas", href: "/candidaturas" },
-          { id: "perfil", icon: User, label: "Perfil", href: "/" },
-        ].map(({ id, icon: Icon, label, href }) => (
-          <Link
-            key={id}
-            href={href}
-            onClick={() => setActiveNav(id)}
-            className={`flex flex-col items-center gap-1 px-4 py-1 rounded-xl transition-colors ${
-              activeNav === id
-                ? "text-primary"
-                : "text-on-surface-variant hover:text-on-surface"
-            }`}
-          >
-            <Icon size={20} />
-            <span className="text-[10px] font-semibold label-category">{label}</span>
-          </Link>
-        ))}
-      </nav>
-
-      <div className="h-16 md:hidden" />
+      <BottomNav />
     </div>
   );
 }
