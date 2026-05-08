@@ -5,7 +5,7 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { JOB_DATA } from "@/lib/data/jobs";
 import { Clock, MapPin, Star, Home, Wind, Waves, CalendarDays, Wine, ChefHat, Shield, GraduationCap, PawPrint, Truck, Camera, Fan, Briefcase } from "lucide-react";
 
-import { ModalCard } from "./modalCard";
+import { ModalCard } from "./ModalCard";
 
 export const getCategoryStyles = (tipo: string) => {
   const t = tipo.toLowerCase();

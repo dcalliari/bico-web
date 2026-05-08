@@ -4,7 +4,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Loader2, Star, Clock, MapPin } from "lucide-react";
 import { Job } from "@/types";
 import { useJobModal } from "@/hooks/useJobModal";
-import { getCategoryStyles } from "./job-card";
+import { getCategoryStyles } from "./JobCard";
 
 interface ModalCardProps {
     job: Job;

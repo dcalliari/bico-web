@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { NavBar } from "@/components/layout/navbar";
-import { BottomNav } from "@/components/layout/bottom-nav";
+import { NavBar } from "@/components/layout/NavBar";
+import { BottomNav } from "@/components/layout/BottomNav";
 import { CandidaturaCard } from "@/components/features/candidaturas/CandidaturaCard";
 import { CandidaturasFilters } from "@/components/features/candidaturas/CandidaturasFilters";
 import { CandidaturasHeader } from "@/components/features/candidaturas/CandidaturasHeader";
