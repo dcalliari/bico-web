@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrayCategorias } from "../data/array-de-categorias";
+import { ArrayCategorias } from "@/lib/data/categories";
 
 export function Categorias() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);

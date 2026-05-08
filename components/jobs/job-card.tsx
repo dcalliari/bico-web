@@ -65,7 +65,7 @@ export function JobCard() {
               </CardContent>
 
               {/* Footer */}
-              <CardFooter className="p-5 pt-0 flex justify-between items-center mt-auto border-t border-slate-100 dark:border-[#334155]/30 mt-4 transition-colors">
+              <CardFooter className="p-5 pt-0 flex justify-between items-center mt-auto border-t border-slate-100 dark:border-[#334155]/30 transition-colors">
                 <div className="flex items-center gap-2 mt-4">
                   <Avatar className="h-7 w-7 border border-slate-200 dark:border-[#334155]">
                     <AvatarImage src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${job.usuario}`} />
