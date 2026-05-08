@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { NavBar } from "@/components/layout/navbar";
 import { BottomNav } from "@/components/layout/bottom-nav";
-import { CandidaturaCard } from "@/components/features/candidaturas/candidatura-card";
-import { CandidaturasFilters } from "@/components/features/candidaturas/candidaturas-filters";
-import { CandidaturasHeader } from "@/components/features/candidaturas/candidaturas-header";
+import { CandidaturaCard } from "@/components/features/candidaturas/CandidaturaCard";
+import { CandidaturasFilters } from "@/components/features/candidaturas/CandidaturasFilters";
+import { CandidaturasHeader } from "@/components/features/candidaturas/CandidaturasHeader";
 import { useCandidaturas } from "@/hooks/useCandidaturas";
 
 export default function MinhasCandidaturas() {
