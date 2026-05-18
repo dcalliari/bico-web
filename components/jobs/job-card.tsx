@@ -1,12 +1,16 @@
 'use client'
 
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import { JOB_DATA } from "@/lib/data/jobs";
 import { Clock, MapPin, Star } from "lucide-react";
+import type { Job } from "@/types";
 
 import { ModalCard } from "./modalCard";
 
-export function JobCard() {
+interface JobCardProps {
+    jobs: Job[];
+}
+
+export function JobCard({ jobs }: JobCardProps) {
     return (
         <main className="container mx-auto px-4 pb-10">
             <h2 className="text-xl font-bold mb-6 italic text-blue-900 dark:text-blue-400">
@@ -14,7 +18,7 @@ export function JobCard() {
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                {JOB_DATA.map((job) => (
+                {jobs.map((job) => (
                     <Card key={job.id} className="overflow-hidden border-none shadow-md hover:shadow-xl transition-all bg-card">
 
                         <CardContent className="p-4">
