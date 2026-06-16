@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Home,
   Search,
@@ -19,6 +19,12 @@ import { ModeToggle } from "@/components/mode-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { useToast } from "@/components/ui/toast";
+
+import {
+  listarMinhasCandidaturas,
+  type BackendCandidaturaStatus,
+} from "@/services/api/candidaturas";
 
 const STATUS = {
   APROVADO: "aprovado",
@@ -105,6 +111,30 @@ const CANDIDATURAS: Candidatura[] = [
   },
 ];
 
+const DEFAULT_BAIRRO = "Belém, PA";
+
+function mapBackendStatusToUi(status: BackendCandidaturaStatus): StatusType {
+  switch (status) {
+    case "APROVADO":
+      return STATUS.APROVADO;
+    case "REJEITADO":
+      return STATUS.REPROVADO;
+    case "PENDENTE":
+      return STATUS.PENDENTE;
+    case "AGUARDANDO_N2":
+    case "AGUARDANDO_N3":
+      return STATUS.EM_ANDAMENTO;
+    default:
+      return STATUS.PENDENTE;
+  }
+}
+
+function formatBackendDate(dateTime: string): string {
+  const date = new Date(dateTime);
+  if (Number.isNaN(date.getTime())) return dateTime;
+  return date.toLocaleString("pt-BR");
+}
+
 const STATUS_CONFIG: Record<
   StatusType,
   { label: string; icon: typeof CheckCircle2; colorClass: string; bgClass: string }
@@ -148,13 +178,39 @@ type FilterType = (typeof FILTER_TABS)[number]["value"];
 export default function MinhasCandidaturas() {
   const [activeNav, setActiveNav] = useState("vagas");
   const [activeFilter, setActiveFilter] = useState<FilterType>("todas");
+  const [candidaturas, setCandidaturas] = useState<Candidatura[]>(CANDIDATURAS);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    async function loadCandidaturas() {
+      try {
+        const dtos = await listarMinhasCandidaturas({ page: 0, size: 50 });
+
+        setCandidaturas(
+          dtos.map((dto) => ({
+            id: dto.id,
+            vaga: dto.bicos,
+            empresa: dto.bicos,
+            bairro: DEFAULT_BAIRRO,
+            valor: 0,
+            data: formatBackendDate(dto.dataSolicitacao),
+            status: mapBackendStatusToUi(dto.status),
+          }))
+        );
+      } catch {
+        toast("Sem acesso ao backend. Mostrando dados de exemplo.", "error");
+      }
+    }
+
+    void loadCandidaturas();
+  }, [toast]);
 
   const filtered =
     activeFilter === "todas"
-      ? CANDIDATURAS
-      : CANDIDATURAS.filter((c) => c.status === activeFilter);
+      ? candidaturas
+      : candidaturas.filter((c) => c.status === activeFilter);
 
-  const totalEmCurso = CANDIDATURAS.filter(
+  const totalEmCurso = candidaturas.filter(
     (c) => c.status === STATUS.EM_ANDAMENTO || c.status === STATUS.PENDENTE
   ).length;
 
@@ -238,9 +294,9 @@ export default function MinhasCandidaturas() {
             {/* Stats cards */}
             <div className="flex gap-3">
               {[
-                { label: "Aprovadas", count: CANDIDATURAS.filter((c) => c.status === STATUS.APROVADO).length, color: "text-tertiary" },
-                { label: "Em Análise", count: CANDIDATURAS.filter((c) => c.status === STATUS.PENDENTE).length, color: "text-primary" },
-                { label: "Reprovadas", count: CANDIDATURAS.filter((c) => c.status === STATUS.REPROVADO).length, color: "text-destructive" },
+                { label: "Aprovadas", count: candidaturas.filter((c) => c.status === STATUS.APROVADO).length, color: "text-tertiary" },
+                { label: "Em Análise", count: candidaturas.filter((c) => c.status === STATUS.PENDENTE).length, color: "text-primary" },
+                { label: "Reprovadas", count: candidaturas.filter((c) => c.status === STATUS.REPROVADO).length, color: "text-destructive" },
               ].map(({ label, count, color }) => (
                 <div key={label} className="bg-surface-high rounded-2xl px-4 py-3 text-center min-w-[72px]">
                   <p className={`text-2xl font-extrabold ${color}`}>{count}</p>

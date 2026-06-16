@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useToast } from "@/components/ui/toast";
+import { candidatar } from "@/services/api/candidaturas";
 
 export function useJobModal(apiTimeout = 1200) {
   const { toast } = useToast();
@@ -14,14 +15,22 @@ export function useJobModal(apiTimeout = 1200) {
   const handleCandidatura = async (jobId: number, jobTipo: string) => {
     setLoadingJobId(jobId);
 
-    await new Promise((resolve) => setTimeout(resolve, apiTimeout));
+    try {
+      // Mantém o spinner visível por pelo menos `apiTimeout`.
+      await Promise.all([
+        candidatar(jobId),
+        new Promise<void>((resolve) => setTimeout(() => resolve(), apiTimeout)),
+      ]);
 
-    toast(`Candidatura enviada para "${jobTipo}"!`, "success");
-    setLoadingJobId(null);
-
-    setTimeout(() => {
-      closeModal();
-    }, 500);
+      toast(`Candidatura enviada para "${jobTipo}"!`, "success");
+      setTimeout(() => {
+        closeModal();
+      }, 500);
+    } catch {
+      toast("Erro ao enviar candidatura. Tente novamente.", "error");
+    } finally {
+      setLoadingJobId(null);
+    }
   };
 
   return {
