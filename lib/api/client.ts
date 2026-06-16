@@ -1,3 +1,5 @@
+import type { BicosFilter } from "@/types/job";
+
 export interface ApiError {
     message: string;
     status: number;
@@ -22,13 +24,71 @@ class HttpError extends Error {
 export type ApiRequestOptions = {
     method?: string;
     headers?: HeadersInit;
-    body?: BodyInit | Record<string, unknown> | null;
+    body?: BodyInit | Record<string, unknown> | object | null;
     token?: string | null;
 };
 
-// Base da API configuravel por ambiente (fallback para dev local).
+const API_PATHS = {
+    AUTH_LOGIN: "/auth/login",
+    AUTH_REGISTER: "/auth/register",
+    BICOS_LIST: "/api/v1/bicos",
+    CANDIDATURAS_USUARIO: "/api/v1/candidaturas/usuario",
+    candidatar: (id: number) => `/api/v1/candidaturas/${id}/candidatar`,
+} as const;
+
 const TOKEN_KEY = "bico:jwt-token";
-const DEFAULT_BASE_URL = "http://localhost:8080";
+const DEFAULT_BASE_URL = "/api-backend";
+
+export interface LoginResponseDTO {
+    token: string;
+}
+
+export interface LoginRequestDTO {
+    login: string;
+    password: string;
+}
+
+export interface RegisterRequestDTO {
+    login: string;
+    mail: string;
+    password: string;
+}
+
+export interface ListBicosDto {
+    id: number;
+    name: string;
+    description: string;
+    city: string;
+    price: number;
+    bicosFilter: BicosFilter;
+    dataHoraServico: string;
+}
+
+export interface ListBicosParams {
+    city?: string;
+    page?: number;
+    size?: number;
+}
+
+export type BackendCandidaturaStatus =
+    | "PENDENTE"
+    | "AGUARDANDO_N2"
+    | "AGUARDANDO_N3"
+    | "APROVADO"
+    | "REJEITADO";
+
+export interface CandidaturasDto {
+    id: number;
+    status: BackendCandidaturaStatus;
+    dataSolicitacao: string;
+    bicos: string;
+}
+
+export interface ListCandidaturasParams {
+    status?: BackendCandidaturaStatus;
+    page?: number;
+    size?: number;
+}
 
 function canUseLocalStorage() {
     return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
@@ -49,6 +109,18 @@ export function clearToken() {
     window.localStorage.removeItem(TOKEN_KEY);
 }
 
+export function isAuthenticated(): boolean {
+    return Boolean(getToken());
+}
+
+export function saveSession(token: string): void {
+    setToken(token);
+}
+
+export function clearSession(): void {
+    clearToken();
+}
+
 function getBaseUrl() {
     return (process?.env?.NEXT_PUBLIC_API_BASE_URL as string) ?? DEFAULT_BASE_URL;
 }
@@ -66,7 +138,6 @@ async function parseJsonOrText(response: Response) {
 }
 
 async function request<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
-    // Wrapper unico de fetch para concentrar comportamento da API.
     const headers = new Headers(options.headers);
 
     const bodyIsForm = options.body instanceof FormData;
@@ -74,7 +145,6 @@ async function request<T>(path: string, options: ApiRequestOptions = {}): Promis
         headers.set("Content-Type", "application/json");
     }
 
-    // Suporte a JWT: usa token passado na chamada ou salvo no localStorage.
     const token = options.token ?? getToken();
     if (token) headers.set("Authorization", `Bearer ${token}`);
 
@@ -97,23 +167,20 @@ async function request<T>(path: string, options: ApiRequestOptions = {}): Promis
 
     if (!res.ok) {
         const parsed = await parseJsonOrText(res).catch(() => null);
-        const message = parsed && typeof parsed === "object" && 'message' in parsed && typeof parsed.message === "string"
+        const message = parsed && typeof parsed === "object" && "message" in parsed && typeof parsed.message === "string"
             ? parsed.message
-            : res.statusText || 'Erro na requisição';
+            : res.statusText || "Erro na requisição";
 
-        // Tratamento centralizado de erros HTTP (401, 403, 5xx).
         if (res.status === 401) {
-            clearToken();
-            window.location.href = "/login"; // redireciona para a página de login
+            const isAuthRoute = path.startsWith("/auth/");
+            if (!isAuthRoute) {
+                clearToken();
+            }
         }
         if (res.status === 403) {
-            // lógica para lidar com erro 403
-            // exibir mensagem de falta de autorização para o usuário
             alert("Você não tem permissão para acessar esta página.");
         }
         if (res.status >= 500) {
-            // lógica para lidar com erro 500
-            // exibir mensagem de erro do servidor para o usuário
             alert("Erro ao processar a requisição. Por favor, tente novamente mais tarde.");
         }
 
@@ -124,30 +191,93 @@ async function request<T>(path: string, options: ApiRequestOptions = {}): Promis
         });
     }
 
-    if (res.status === 204) return undefined as unknown as T; // indica requisição bem sucedida mas sem resposta necessária
+    if (res.status === 204) return undefined as unknown as T;
 
     return (await parseJsonOrText(res)) as T;
 }
 
 export const apiClient = {
     request,
-    // Respostas tipadas com generics para manter type safety no consumo.
-    get<T>(path: string, opts?: Omit<ApiRequestOptions, 'method'>) {
-        return request<T>(path, { ...(opts ?? {}), method: 'GET' });
+    get<T>(path: string, opts?: Omit<ApiRequestOptions, "method">) {
+        return request<T>(path, { ...(opts ?? {}), method: "GET" });
     },
-    post<T>(path: string, body?: ApiRequestOptions['body'], opts?: Omit<ApiRequestOptions, 'method'|'body'>) {
-        return request<T>(path, { ...(opts ?? {}), method: 'POST', body });
+    post<T>(path: string, body?: ApiRequestOptions["body"], opts?: Omit<ApiRequestOptions, "method" | "body">) {
+        return request<T>(path, { ...(opts ?? {}), method: "POST", body });
     },
-    put<T>(path: string, body?: ApiRequestOptions['body'], opts?: Omit<ApiRequestOptions, 'method'|'body'>) {
-        return request<T>(path, { ...(opts ?? {}), method: 'PUT', body });
+    put<T>(path: string, body?: ApiRequestOptions["body"], opts?: Omit<ApiRequestOptions, "method" | "body">) {
+        return request<T>(path, { ...(opts ?? {}), method: "PUT", body });
     },
-    patch<T>(path: string, body?: ApiRequestOptions['body'], opts?: Omit<ApiRequestOptions, 'method'|'body'>) {
-        return request<T>(path, { ...(opts ?? {}), method: 'PATCH', body });
+    patch<T>(path: string, body?: ApiRequestOptions["body"], opts?: Omit<ApiRequestOptions, "method" | "body">) {
+        return request<T>(path, { ...(opts ?? {}), method: "PATCH", body });
     },
-    delete<T>(path: string, opts?: Omit<ApiRequestOptions, 'method'>) {
-        return request<T>(path, { ...(opts ?? {}), method: 'DELETE' });
+    delete<T>(path: string, opts?: Omit<ApiRequestOptions, "method">) {
+        return request<T>(path, { ...(opts ?? {}), method: "DELETE" });
+    },
+
+    login(requestBody: LoginRequestDTO) {
+        return this.post<LoginResponseDTO>(API_PATHS.AUTH_LOGIN, requestBody);
+    },
+
+    register(requestBody: RegisterRequestDTO) {
+        return this.post<unknown>(API_PATHS.AUTH_REGISTER, requestBody);
+    },
+
+    listBicos(params: ListBicosParams = {}) {
+        const city = params.city ?? "Belém";
+        const page = params.page ?? 0;
+        const size = params.size ?? 10;
+
+        const query = new URLSearchParams({
+            city,
+            page: String(page),
+            size: String(size),
+        });
+
+        return this.get<ListBicosDto[]>(`${API_PATHS.BICOS_LIST}?${query.toString()}`);
+    },
+
+    candidatar(jobId: number) {
+        return this.post<unknown>(API_PATHS.candidatar(jobId));
+    },
+
+    listarMinhasCandidaturas(params: ListCandidaturasParams = {}) {
+        const page = params.page ?? 0;
+        const size = params.size ?? 20;
+
+        const searchParams = new URLSearchParams({
+            page: String(page),
+            size: String(size),
+        });
+
+        if (params.status) {
+            searchParams.set("status", params.status);
+        }
+
+        return this.get<CandidaturasDto[]>(
+            `${API_PATHS.CANDIDATURAS_USUARIO}?${searchParams.toString()}`
+        );
     },
 };
+
+export function login(requestBody: LoginRequestDTO) {
+    return apiClient.login(requestBody);
+}
+
+export function register(requestBody: RegisterRequestDTO) {
+    return apiClient.register(requestBody);
+}
+
+export function listBicos(params?: ListBicosParams) {
+    return apiClient.listBicos(params);
+}
+
+export function candidatar(jobId: number) {
+    return apiClient.candidatar(jobId);
+}
+
+export function listarMinhasCandidaturas(params?: ListCandidaturasParams) {
+    return apiClient.listarMinhasCandidaturas(params);
+}
 
 export function isHttpError(err: unknown): err is HttpError {
     return err instanceof HttpError;
@@ -164,4 +294,3 @@ export function isForbidden(err: unknown) {
 export function isServerError(err: unknown) {
     return isHttpError(err) && err.status >= 500;
 }
-

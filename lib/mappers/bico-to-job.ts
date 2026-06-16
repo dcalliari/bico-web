@@ -1,6 +1,6 @@
 import type { Job } from "@/types";
 
-import type { ListBicosDto } from "@/services/api/bicos";
+import type { ListBicosDto } from "@/lib/api/client";
 
 const DEFAULT_JOB_USER = "Cliente";
 const DEFAULT_JOB_RATING = 4.9;
@@ -17,6 +17,7 @@ export function mapBicoToJob(bico: ListBicosDto): Job {
   return {
     id: bico.id,
     tipo: bico.name,
+    categoria: bico.bicosFilter,
     valor: bico.price,
     bairro: bico.city,
     distancia: "",

@@ -1,65 +1,94 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { HeroSection } from "@/components/features/jobs/HeroSection";
+import { HeroSection, DEFAULT_JOB_CITY, JOB_SORT } from "@/components/features/jobs/HeroSection";
 import { Categorias } from "@/components/features/jobs/Categorias";
 import { JobCard } from "@/components/features/jobs/JobCard";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { NavBar } from "@/components/layout/NavBar";
-import { listBicos } from "@/services/api/bicos";
+import { listBicos, isAuthenticated, isUnauthorized } from "@/lib/api/client";
 import { mapBicoToJob } from "@/lib/mappers/bico-to-job";
 import type { Job } from "@/types";
+import type { BicosFilter } from "@/types/job";
+import type { JobSort } from "@/lib/constants/job-filters";
 import { useToast } from "@/components/ui/toast";
 import { JOB_DATA } from "@/lib/data/jobs";
-import { getToken, isUnauthorized } from "@/lib/api/client";
+import {
+  filterJobsByCategory,
+  filterJobsByCity,
+  filterJobsBySearch,
+  sortJobs,
+} from "@/lib/utils/job-filters";
 
 export default function BicoVagas() {
-  const router = useRouter();
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activeCategory, setActiveCategory] = useState<BicosFilter | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCity, setSelectedCity] = useState<string>(DEFAULT_JOB_CITY);
+  const [sortBy, setSortBy] = useState<JobSort>(JOB_SORT.RECENT);
   const { toast } = useToast();
 
-  useEffect(() => {
-    async function loadJobs() {
-      if (!getToken()) {
-        toast("Faça login para ver as vagas do backend.", "error");
-        router.push("/login");
+  const loadJobs = useCallback(
+    async (city: string) => {
+      setLoading(true);
+
+      if (!isAuthenticated()) {
+        setJobs(filterJobsByCity(JOB_DATA, city));
         setLoading(false);
         return;
       }
 
       try {
-        const bicos = await listBicos();
+        const bicos = await listBicos({ city });
         setJobs(bicos.map(mapBicoToJob));
       } catch (err) {
         if (isUnauthorized(err)) {
-          toast("Sua sessão expirou. Faça login novamente.", "error");
+          setJobs(filterJobsByCity(JOB_DATA, city));
           return;
         }
 
-        setJobs(JOB_DATA);
+        setJobs(filterJobsByCity(JOB_DATA, city));
         toast("Backend indisponível. Mostrando dados de exemplo.", "error");
       } finally {
         setLoading(false);
       }
-    }
+    },
+    [toast]
+  );
 
-    void loadJobs();
-  }, [toast, router]);
+  useEffect(() => {
+    void loadJobs(selectedCity);
+  }, [loadJobs, selectedCity]);
+
+  const displayedJobs = useMemo(() => {
+    let result = jobs;
+    result = filterJobsByCategory(result, activeCategory);
+    result = filterJobsBySearch(result, searchQuery);
+    return sortJobs(result, sortBy);
+  }, [jobs, activeCategory, searchQuery, sortBy]);
 
   return (
     <>
-      <NavBar />
-      <HeroSection />
-      <Categorias />
+      <NavBar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
+      <HeroSection
+        selectedCity={selectedCity}
+        onCityChange={setSelectedCity}
+        sortBy={sortBy}
+        onSortChange={setSortBy}
+      />
+      <Categorias activeCategory={activeCategory} onChangeCategory={setActiveCategory} />
       {loading ? (
         <p className="container mx-auto px-4 pb-10 text-sm text-muted-foreground">
           Carregando vagas...
         </p>
+      ) : displayedJobs.length === 0 ? (
+        <p className="container mx-auto px-4 pb-10 text-sm text-muted-foreground">
+          Nenhuma vaga encontrada.
+        </p>
       ) : (
-        <JobCard jobs={jobs} />
+        <JobCard jobs={displayedJobs} />
       )}
       <BottomNav />
     </>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useToast } from "@/components/ui/toast";
-import { candidatar } from "@/services/api/candidaturas";
+import { candidatar } from "@/lib/api/client";
 
 export function useJobModal(apiTimeout = 1200) {
   const { toast } = useToast();

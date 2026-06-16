@@ -14,7 +14,7 @@ export function ModalCard({ job }: ModalCardProps) {
   const { loadingJobId, openDialogJobId, openModal, closeModal, handleCandidatura } =
     useJobModal();
   
-  const style = getCategoryStyles(job.tipo);
+  const style = getCategoryStyles(job.categoria);
   const IconComponent = style.icon;
 
   return (

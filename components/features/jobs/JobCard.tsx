@@ -3,7 +3,9 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import type { Job } from "@/types";
-import { Clock, MapPin, Star, Home, Wind, Waves, CalendarDays, Wine, ChefHat, Shield, GraduationCap, PawPrint, Truck, Camera, Fan, Briefcase } from "lucide-react";
+import type { BicosFilter } from "@/types/job";
+import { BICOS_FILTER } from "@/types/job";
+import { Clock, MapPin, Star, Home, Wine, Truck, Briefcase, Monitor, Wrench } from "lucide-react";
 
 import { ModalCard } from "./ModalCard";
 
@@ -11,21 +13,22 @@ interface JobCardProps {
   jobs: Job[];
 }
 
-export const getCategoryStyles = (tipo: string) => {
-  const t = tipo.toLowerCase();
-  if (t.includes('faxina')) return { icon: Home, bg: 'bg-blue-100 dark:bg-blue-500/20', text: 'text-blue-600 dark:text-blue-500' };
-  if (t.includes('ar-condicionado')) return { icon: Wind, bg: 'bg-teal-100 dark:bg-teal-500/20', text: 'text-teal-600 dark:text-teal-400' };
-  if (t.includes('piscina')) return { icon: Waves, bg: 'bg-blue-100 dark:bg-blue-500/20', text: 'text-blue-600 dark:text-blue-500' };
-  if (t.includes('recepcionista')) return { icon: CalendarDays, bg: 'bg-purple-100 dark:bg-purple-500/20', text: 'text-purple-600 dark:text-purple-400' };
-  if (t.includes('bartender')) return { icon: Wine, bg: 'bg-yellow-100 dark:bg-yellow-500/20', text: 'text-yellow-600 dark:text-yellow-500' };
-  if (t.includes('garçom')) return { icon: ChefHat, bg: 'bg-green-100 dark:bg-green-500/20', text: 'text-green-600 dark:text-green-500' };
-  if (t.includes('segurança')) return { icon: Shield, bg: 'bg-red-100 dark:bg-red-500/20', text: 'text-red-600 dark:text-red-500' };
-  if (t.includes('professor')) return { icon: GraduationCap, bg: 'bg-purple-100 dark:bg-purple-500/20', text: 'text-purple-600 dark:text-purple-400' };
-  if (t.includes('passeador')) return { icon: PawPrint, bg: 'bg-green-100 dark:bg-green-500/20', text: 'text-green-600 dark:text-green-500' };
-  if (t.includes('montagem')) return { icon: Truck, bg: 'bg-blue-100 dark:bg-blue-500/20', text: 'text-blue-600 dark:text-blue-500' };
-  if (t.includes('fotógrafo')) return { icon: Camera, bg: 'bg-orange-100 dark:bg-orange-500/20', text: 'text-orange-600 dark:text-orange-500' };
-  if (t.includes('eletricista')) return { icon: Fan, bg: 'bg-blue-100 dark:bg-blue-500/20', text: 'text-blue-600 dark:text-blue-500' };
-  return { icon: Briefcase, bg: 'bg-slate-100 dark:bg-slate-500/20', text: 'text-slate-600 dark:text-slate-400' };
+export const getCategoryStyles = (categoria: BicosFilter) => {
+  switch (categoria) {
+    case BICOS_FILTER.FAXINA:
+      return { icon: Home, bg: "bg-blue-100 dark:bg-blue-500/20", text: "text-blue-600 dark:text-blue-500" };
+    case BICOS_FILTER.ENTREGAS:
+      return { icon: Truck, bg: "bg-orange-100 dark:bg-orange-500/20", text: "text-orange-600 dark:text-orange-500" };
+    case BICOS_FILTER.MANUTENCAO:
+      return { icon: Wrench, bg: "bg-teal-100 dark:bg-teal-500/20", text: "text-teal-600 dark:text-teal-400" };
+    case BICOS_FILTER.TI:
+      return { icon: Monitor, bg: "bg-indigo-100 dark:bg-indigo-500/20", text: "text-indigo-600 dark:text-indigo-400" };
+    case BICOS_FILTER.EVENTOS:
+      return { icon: Wine, bg: "bg-purple-100 dark:bg-purple-500/20", text: "text-purple-600 dark:text-purple-400" };
+    case BICOS_FILTER.OUTROS:
+    default:
+      return { icon: Briefcase, bg: "bg-slate-100 dark:bg-slate-500/20", text: "text-slate-600 dark:text-slate-400" };
+  }
 };
 
 export function JobCard({ jobs }: JobCardProps) {
@@ -33,7 +36,7 @@ export function JobCard({ jobs }: JobCardProps) {
     <div className="container mx-auto px-4 pb-12">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {jobs.map((job) => {
-          const style = getCategoryStyles(job.tipo);
+          const style = getCategoryStyles(job.categoria);
           const IconComponent = style.icon;
 
           return (

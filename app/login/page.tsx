@@ -8,8 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 
-import { login } from "@/services/api/auth";
-import { setToken } from "@/lib/api/client";
+import { isHttpError, login, saveSession } from "@/lib/api/client";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -29,10 +28,15 @@ export default function LoginPage() {
     try {
       setLoading(true);
       const response = await login({ login: loginValue, password: passwordValue });
-      setToken(response.token);
+      saveSession(response.token);
       toast("Login realizado com sucesso.", "success");
       router.push("/");
-    } catch {
+    } catch (err) {
+      if (isHttpError(err) && err.status === 0) {
+        toast("Falha de conexão com o servidor. Verifique se o backend está online.", "error");
+        return;
+      }
+
       toast("Erro no login ou senha.", "error");
     } finally {
       setLoading(false);
