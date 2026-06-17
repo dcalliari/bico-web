@@ -9,15 +9,32 @@ async function proxyRequest(
 ) {
   const { path } = await context.params;
   const targetPath = path.join("/");
-  const targetUrl = new URL(`${BACKEND_API_URL}/${targetPath}`);
+  const normalizedBackendApiUrl = BACKEND_API_URL.replace(/\/+$/, "");
+  const targetUrl = new URL(`${normalizedBackendApiUrl}/${targetPath}`);
 
   request.nextUrl.searchParams.forEach((value, key) => {
     targetUrl.searchParams.set(key, value);
   });
 
-  const headers = new Headers(request.headers);
-  headers.delete("host");
-  headers.delete("connection");
+  const headers = new Headers();
+
+  for (const [key, value] of request.headers.entries()) {
+    const normalizedKey = key.toLowerCase();
+    if (
+      normalizedKey === "host" ||
+      normalizedKey === "connection" ||
+      normalizedKey === "cookie" ||
+      normalizedKey === "authorization"
+    ) {
+      continue;
+    }
+    headers.set(key, value);
+  }
+
+  if (targetPath.startsWith("api/v1/bicos")) {
+    headers.delete("cookie");
+    headers.delete("authorization");
+  }
 
   const hasBody = request.method !== "GET" && request.method !== "HEAD";
   const body = hasBody ? await request.text() : undefined;

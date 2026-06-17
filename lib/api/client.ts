@@ -66,7 +66,7 @@ export interface ListBicosDto {
 }
 
 export interface ListBicosParams {
-    city?: string;
+    cidadeId?: number;
     page?: number;
     size?: number;
 }
@@ -226,18 +226,24 @@ export const apiClient = {
     },
 
     listBicos(params: ListBicosParams = {}) {
-        const city = params.city ?? "Belém";
-        const page = params.page ?? 0;
-        const size = params.size ?? 10;
+    const page = params.page ?? 0;
+    const size = params.size ?? 10;
 
-        const query = new URLSearchParams({
-            city,
-            page: String(page),
-            size: String(size),
-        });
+    const queryObj: Record<string, string> = {
+        page: String(page),
+        size: String(size),
+    };
 
-        return this.get<ListBicosDto[]>(`${API_PATHS.BICOS_LIST}?${query.toString()}`);
-    },
+    if (params.cidadeId !== undefined) {
+        queryObj.cidadeId = String(params.cidadeId);
+    }
+
+    const query = new URLSearchParams(queryObj);
+
+    return this.get<ListBicosDto[]>(`${API_PATHS.BICOS_LIST}?${query.toString()}`, {
+        token: null
+    });
+},
 
     candidatar(jobId: number) {
         return this.post<unknown>(API_PATHS.candidatar(jobId));
