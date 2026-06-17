@@ -1,3 +1,4 @@
+import { notifySessionChanged } from "@/lib/auth/session-events";
 import type { BicosFilter } from "@/types/job";
 
 export interface ApiError {
@@ -102,11 +103,13 @@ export function getToken(): string | null {
 export function setToken(token: string) {
     if (!canUseLocalStorage()) return;
     window.localStorage.setItem(TOKEN_KEY, token);
+    notifySessionChanged();
 }
 
 export function clearToken() {
     if (!canUseLocalStorage()) return;
     window.localStorage.removeItem(TOKEN_KEY);
+    notifySessionChanged();
 }
 
 export function isAuthenticated(): boolean {

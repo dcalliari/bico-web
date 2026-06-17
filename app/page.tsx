@@ -7,16 +7,15 @@ import { Categorias } from "@/components/features/jobs/Categorias";
 import { JobCard } from "@/components/features/jobs/JobCard";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { NavBar } from "@/components/layout/NavBar";
-import { listBicos, isAuthenticated, isUnauthorized } from "@/lib/api/client";
+import { useAuth } from "@/hooks/useAuth";
+import { listBicos, isUnauthorized } from "@/lib/api/client";
 import { mapBicoToJob } from "@/lib/mappers/bico-to-job";
 import type { Job } from "@/types";
 import type { BicosFilter } from "@/types/job";
 import type { JobSort } from "@/lib/constants/job-filters";
 import { useToast } from "@/components/ui/toast";
-import { JOB_DATA } from "@/lib/data/jobs";
 import {
   filterJobsByCategory,
-  filterJobsByCity,
   filterJobsBySearch,
   sortJobs,
 } from "@/lib/utils/job-filters";
@@ -29,28 +28,22 @@ export default function BicoVagas() {
   const [selectedCity, setSelectedCity] = useState<string>(DEFAULT_JOB_CITY);
   const [sortBy, setSortBy] = useState<JobSort>(JOB_SORT.RECENT);
   const { toast } = useToast();
+  const { isAuthenticated } = useAuth();
 
   const loadJobs = useCallback(
     async (city: string) => {
       setLoading(true);
 
-      if (!isAuthenticated()) {
-        setJobs(filterJobsByCity(JOB_DATA, city));
-        setLoading(false);
-        return;
-      }
-
       try {
         const bicos = await listBicos({ city });
         setJobs(bicos.map(mapBicoToJob));
       } catch (err) {
+        setJobs([]);
         if (isUnauthorized(err)) {
-          setJobs(filterJobsByCity(JOB_DATA, city));
+          toast("Faça login para ver as vagas.", "error");
           return;
         }
-
-        setJobs(filterJobsByCity(JOB_DATA, city));
-        toast("Backend indisponível. Mostrando dados de exemplo.", "error");
+        toast("Backend indisponível.", "error");
       } finally {
         setLoading(false);
       }
@@ -60,7 +53,7 @@ export default function BicoVagas() {
 
   useEffect(() => {
     void loadJobs(selectedCity);
-  }, [loadJobs, selectedCity]);
+  }, [loadJobs, selectedCity, isAuthenticated]);
 
   const displayedJobs = useMemo(() => {
     let result = jobs;

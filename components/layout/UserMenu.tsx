@@ -32,7 +32,6 @@ export function UserMenu() {
     clearSession();
     setOpen(false);
     router.push("/");
-    router.refresh();
   }
 
   return (
