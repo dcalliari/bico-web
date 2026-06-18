@@ -9,7 +9,8 @@ import { CandidaturasHeader } from "@/components/features/candidaturas/Candidatu
 import { useCandidaturas } from "@/hooks/useCandidaturas";
 
 export default function MinhasCandidaturas() {
-  const { activeFilter, setActiveFilter, filteredCandidaturas, stats } = useCandidaturas();
+  const { activeFilter, setActiveFilter, filteredCandidaturas, stats, loading, isAuthenticated } =
+    useCandidaturas();
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#0F172A] text-slate-800 dark:text-slate-200 font-sans transition-colors duration-300 pb-24">
@@ -32,12 +33,29 @@ export default function MinhasCandidaturas() {
         </div>
 
         <div className="flex flex-col gap-4">
-          {filteredCandidaturas.map((candidatura) => (
-            <CandidaturaCard key={candidatura.id} candidatura={candidatura} />
-          ))}
+          {loading ? (
+            <p className="text-sm text-slate-500 dark:text-gray-400">Carregando candidaturas...</p>
+          ) : (
+            filteredCandidaturas.map((candidatura) => (
+              <CandidaturaCard key={candidatura.id} candidatura={candidatura} />
+            ))
+          )}
         </div>
 
-        {filteredCandidaturas.length === 0 && (
+        {!loading && !isAuthenticated && (
+          <div className="text-center py-20">
+            <p className="text-slate-900 dark:text-white font-bold text-lg transition-colors">
+              Faça login para ver suas candidaturas
+            </p>
+            <p className="text-slate-500 dark:text-gray-400 text-sm mt-1 transition-colors">
+              <Link href="/login" className="text-[#2563EB] hover:underline font-semibold">
+                Entrar na conta
+              </Link>
+            </p>
+          </div>
+        )}
+
+        {!loading && isAuthenticated && filteredCandidaturas.length === 0 && (
           <div className="text-center py-20">
             <p className="text-4xl mb-3">🤷</p>
             <p className="text-slate-900 dark:text-white font-bold text-lg transition-colors">Nenhum resultado</p>

@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Proxy da API fica em app/api-backend/[...path]/route.ts
 };
 
 export default nextConfig;
