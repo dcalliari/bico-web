@@ -78,6 +78,23 @@ describe("apiClient", () => {
         expect(headers.get("Authorization")).toBe("Bearer jwt-token-123");
     });
 
+    it("nao envia Authorization quando token e explicitamente null", async () => {
+        const fetchMock = jest.fn().mockResolvedValue(
+            createMockResponse({
+                status: 200,
+                body: [],
+            })
+        );
+        global.fetch = fetchMock as typeof fetch;
+
+        setToken("jwt-token-123");
+        await apiClient.get<unknown[]>("/api/v1/bicos", { token: null });
+
+        const fetchOptions = fetchMock.mock.calls[0][1] as RequestInit;
+        const headers = fetchOptions.headers as Headers;
+        expect(headers.get("Authorization")).toBeNull();
+    });
+
     it("retorna erro padronizado em 401", async () => {
         // Simula erro de nao autorizado vindo da API.
         const fetchMock = jest.fn().mockResolvedValue(

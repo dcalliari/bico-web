@@ -10,7 +10,7 @@ import { clearSession } from "@/lib/api/client";
 
 export function UserMenu() {
   const router = useRouter();
-  const { displayName, initials } = useAuth();
+  const { displayName, initials, profileLabel } = useAuth();
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -64,7 +64,9 @@ export function UserMenu() {
         >
           <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700/50">
             <p className="text-sm font-semibold text-slate-900 dark:text-white">{displayName}</p>
-            <p className="text-xs text-slate-500 dark:text-gray-400 mt-0.5">Minha conta</p>
+            <p className="text-xs text-slate-500 dark:text-gray-400 mt-0.5">
+              {profileLabel ?? "Minha conta"}
+            </p>
           </div>
 
           <button

@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-import { isAuthenticated, listarMinhasCandidaturas } from "@/lib/api/client";
+import { useAuth } from "@/hooks/useAuth";
+import { listarMinhasCandidaturas } from "@/lib/api/client";
 import { mapCandidaturaDtoToUi } from "@/lib/mappers/candidatura-to-ui";
 import {
   CANDIDATURA_FILTER_ALL,
@@ -12,17 +13,20 @@ import {
 } from "@/types/candidaturas";
 
 export function useCandidaturas() {
+  const { isAuthenticated } = useAuth();
   const [activeFilter, setActiveFilter] = useState<CandidaturaFilter>(CANDIDATURA_FILTER_ALL);
   const [candidaturas, setCandidaturas] = useState<Candidatura[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function loadCandidaturas() {
-      if (!isAuthenticated()) {
+      if (!isAuthenticated) {
         setCandidaturas([]);
         setLoading(false);
         return;
       }
+
+      setLoading(true);
 
       try {
         const dtos = await listarMinhasCandidaturas({ page: 0, size: 50 });
@@ -35,7 +39,7 @@ export function useCandidaturas() {
     }
 
     void loadCandidaturas();
-  }, []);
+  }, [isAuthenticated]);
 
   const filteredCandidaturas = useMemo(
     () =>
@@ -70,6 +74,6 @@ export function useCandidaturas() {
     filteredCandidaturas,
     stats,
     loading,
-    isAuthenticated: isAuthenticated(),
+    isAuthenticated,
   };
 }

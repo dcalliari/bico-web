@@ -1,7 +1,13 @@
+/** IDs alinhados com a tabela `cidades` do backend (data.sql). */
 export const JOB_CITIES = [
-  { value: "Belém", label: "Belém, PA" },
-  { value: "Ananindeua", label: "Ananindeua, PA" },
+  { id: 1, label: "Belém, PA" },
+  { id: 2, label: "Ananindeua, PA" },
+  { id: 3, label: "Marituba, PA" },
 ] as const;
+
+export type JobCityId = (typeof JOB_CITIES)[number]["id"];
+
+export const DEFAULT_JOB_CITY_ID: JobCityId = JOB_CITIES[0].id;
 
 export const JOB_SORT = {
   RECENT: "recent",
@@ -18,5 +24,3 @@ export const JOB_SORT_OPTIONS: ReadonlyArray<{ value: JobSort; label: string }> 
   { value: JOB_SORT.PRICE_DESC, label: "Maior valor" },
   { value: JOB_SORT.NAME_ASC, label: "Nome (A-Z)" },
 ];
-
-export const DEFAULT_JOB_CITY: string = JOB_CITIES[0].value;

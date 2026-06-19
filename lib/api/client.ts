@@ -1,4 +1,5 @@
 import { notifySessionChanged } from "@/lib/auth/session-events";
+import { clearLoginProfile } from "@/lib/auth/session-profile";
 import type { BicosFilter } from "@/types/job";
 
 export interface ApiError {
@@ -34,11 +35,13 @@ const API_PATHS = {
     AUTH_REGISTER: "/auth/register",
     BICOS_LIST: "/api/v1/bicos",
     CANDIDATURAS_USUARIO: "/api/v1/candidaturas/usuario",
+    CANDIDATURAS_PENDENTES: "/api/v1/candidaturas/pendentes-nivel",
     candidatar: (id: number) => `/api/v1/candidaturas/${id}/candidatar`,
 } as const;
 
 const TOKEN_KEY = "bico:jwt-token";
 const DEFAULT_BASE_URL = "/api-backend";
+const REQUEST_TIMEOUT_MS = 12_000;
 
 export interface LoginResponseDTO {
     token: string;
@@ -59,7 +62,7 @@ export interface ListBicosDto {
     id: number;
     name: string;
     description: string;
-    city: string;
+    cidadeName: string;
     price: number;
     bicosFilter: BicosFilter;
     dataHoraServico: string;
@@ -83,6 +86,20 @@ export interface CandidaturasDto {
     status: BackendCandidaturaStatus;
     dataSolicitacao: string;
     bicos: string;
+}
+
+export interface CandidaturaPendenteDto {
+    id: number;
+    status: BackendCandidaturaStatus;
+    user: string;
+    bico: string;
+    bicoTipo: string;
+    bicoValor: number;
+}
+
+export interface ListCandidaturasPendentesParams {
+    page?: number;
+    size?: number;
 }
 
 export interface ListCandidaturasParams {
@@ -122,6 +139,7 @@ export function saveSession(token: string): void {
 
 export function clearSession(): void {
     clearToken();
+    clearLoginProfile();
 }
 
 function getBaseUrl() {
@@ -148,7 +166,7 @@ async function request<T>(path: string, options: ApiRequestOptions = {}): Promis
         headers.set("Content-Type", "application/json");
     }
 
-    const token = options.token ?? getToken();
+    const token = options.token !== undefined ? options.token : getToken();
     if (token) headers.set("Authorization", `Bearer ${token}`);
 
     let res: Response;
@@ -159,6 +177,7 @@ async function request<T>(path: string, options: ApiRequestOptions = {}): Promis
             body: bodyIsForm || typeof options.body === "string" || options.body === undefined
                 ? (options.body as BodyInit)
                 : JSON.stringify(options.body),
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         });
     } catch (error: unknown) {
         throw new HttpError({
@@ -226,24 +245,24 @@ export const apiClient = {
     },
 
     listBicos(params: ListBicosParams = {}) {
-    const page = params.page ?? 0;
-    const size = params.size ?? 10;
+        const page = params.page ?? 0;
+        const size = params.size ?? 50;
 
-    const queryObj: Record<string, string> = {
-        page: String(page),
-        size: String(size),
-    };
+        const queryObj: Record<string, string> = {
+            page: String(page),
+            size: String(size),
+        };
 
-    if (params.cidadeId !== undefined) {
-        queryObj.cidadeId = String(params.cidadeId);
-    }
+        if (params.cidadeId !== undefined) {
+            queryObj.cidadeId = String(params.cidadeId);
+        }
 
-    const query = new URLSearchParams(queryObj);
+        const query = new URLSearchParams(queryObj);
 
-    return this.get<ListBicosDto[]>(`${API_PATHS.BICOS_LIST}?${query.toString()}`, {
-        token: null
-    });
-},
+        return this.get<ListBicosDto[]>(`${API_PATHS.BICOS_LIST}?${query.toString()}`, {
+            token: null,
+        });
+    },
 
     candidatar(jobId: number) {
         return this.post<unknown>(API_PATHS.candidatar(jobId));
@@ -266,6 +285,20 @@ export const apiClient = {
             `${API_PATHS.CANDIDATURAS_USUARIO}?${searchParams.toString()}`
         );
     },
+
+    listarCandidaturasPendentes(params: ListCandidaturasPendentesParams = {}) {
+        const page = params.page ?? 0;
+        const size = params.size ?? 20;
+
+        const searchParams = new URLSearchParams({
+            page: String(page),
+            size: String(size),
+        });
+
+        return this.get<CandidaturaPendenteDto[]>(
+            `${API_PATHS.CANDIDATURAS_PENDENTES}?${searchParams.toString()}`
+        );
+    },
 };
 
 export function login(requestBody: LoginRequestDTO) {
@@ -286,6 +319,10 @@ export function candidatar(jobId: number) {
 
 export function listarMinhasCandidaturas(params?: ListCandidaturasParams) {
     return apiClient.listarMinhasCandidaturas(params);
+}
+
+export function listarCandidaturasPendentes(params?: ListCandidaturasPendentesParams) {
+    return apiClient.listarCandidaturasPendentes(params);
 }
 
 export function isHttpError(err: unknown): err is HttpError {
