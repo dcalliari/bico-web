@@ -33,7 +33,7 @@ export default function BicoVagas() {
       setLoading(true);
 
       try {
-        const bicos = await listBicos({ cidadeId, size: 50 });
+        const bicos = await listBicos({ cidadeId, page: 0, size: 50 });
         setJobs(bicos.map(mapBicoToJob));
       } catch (err) {
         setJobs([]);

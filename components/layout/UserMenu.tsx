@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { ChevronDown, LogOut } from "lucide-react";
+import { ChevronDown, LogOut, UserRound } from "lucide-react";
 
 import { useAuth } from "@/hooks/useAuth";
 import { clearSession } from "@/lib/api/client";
@@ -68,6 +68,19 @@ export function UserMenu() {
               {profileLabel ?? "Minha conta"}
             </p>
           </div>
+
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              router.push("/perfil");
+            }}
+            className="w-full flex items-center gap-2 px-4 py-3 text-sm text-slate-700 dark:text-gray-200 hover:bg-slate-50 dark:hover:bg-[#0F172A] transition-colors"
+          >
+            <UserRound size={16} />
+            Meu perfil
+          </button>
 
           <button
             type="button"

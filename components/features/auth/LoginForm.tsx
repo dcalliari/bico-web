@@ -10,9 +10,7 @@ import { resolveLoginProfile } from "@/lib/auth/login-profile";
 import { saveLoginProfile } from "@/lib/auth/session-profile";
 import { LOGIN_PROFILE_ROUTES } from "@/lib/constants/auth";
 import { clearSession, isHttpError, login, saveSession } from "@/lib/api/client";
-
-const inputClassName =
-  "py-5 bg-slate-100 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700/50 text-slate-900 dark:text-gray-200 placeholder:text-slate-500 dark:placeholder:text-gray-400 rounded-xl focus-visible:ring-1 focus-visible:ring-orange-500/50 shadow-inner shadow-black/5 dark:shadow-black/10";
+import { AUTH_INPUT_CLASSNAME } from "@/lib/constants/forms";
 
 export function LoginForm() {
   const router = useRouter();
@@ -76,7 +74,7 @@ export function LoginForm() {
             onChange={(e) => setLoginValue(e.target.value)}
             placeholder="Login"
             autoComplete="username"
-            className={inputClassName}
+            className={AUTH_INPUT_CLASSNAME}
           />
           <Input
             value={passwordValue}
@@ -84,7 +82,7 @@ export function LoginForm() {
             placeholder="Senha"
             type="password"
             autoComplete="current-password"
-            className={inputClassName}
+            className={AUTH_INPUT_CLASSNAME}
           />
 
           <button
@@ -96,7 +94,10 @@ export function LoginForm() {
           </button>
 
           <p className="text-xs text-center text-slate-500 dark:text-gray-400 mt-1">
-            Novo por aqui? Cadastre-se pelo endpoint de registro da API.
+            Novo por aqui?{" "}
+            <Link href="/cadastro" className="font-semibold text-[#2563EB] hover:underline">
+              Criar conta
+            </Link>
           </p>
         </form>
       </div>
