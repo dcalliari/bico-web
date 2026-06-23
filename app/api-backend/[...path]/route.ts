@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 const BACKEND_API_URL =
-  process.env.BACKEND_API_URL ?? "http://10.188.188.21:18080";
+  process.env.BACKEND_API_URL ?? "http://localhost:8080/swagger-ui/index.html#/";
 
 const PROXY_TIMEOUT_MS = 8_000;
 
@@ -25,8 +25,7 @@ async function proxyRequest(
     if (
       normalizedKey === "host" ||
       normalizedKey === "connection" ||
-      normalizedKey === "cookie" ||
-      normalizedKey === "authorization"
+      normalizedKey === "cookie"
     ) {
       continue;
     }
