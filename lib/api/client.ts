@@ -28,6 +28,8 @@ export type ApiRequestOptions = {
     headers?: HeadersInit;
     body?: BodyInit | Record<string, unknown> | object | null;
     token?: string | null;
+    /** Não exibe alertas globais (ex.: sondagem de permissão no login). */
+    silent?: boolean;
 };
 
 const API_PATHS = {
@@ -199,10 +201,10 @@ async function request<T>(path: string, options: ApiRequestOptions = {}): Promis
                 clearToken();
             }
         }
-        if (res.status === 403) {
+        if (res.status === 403 && !options.silent) {
             alert("Você não tem permissão para acessar esta página.");
         }
-        if (res.status >= 500) {
+        if (res.status >= 500 && !options.silent) {
             alert("Erro ao processar a requisição. Por favor, tente novamente mais tarde.");
         }
 

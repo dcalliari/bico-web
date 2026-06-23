@@ -34,12 +34,6 @@ export const LOGIN_PROFILE_ROUTES: Record<LoginProfile, string> = {
   [LOGIN_PROFILE.ADMIN]: "/admin",
 };
 
-export function parseLoginProfile(value: string | null): LoginProfile {
-  if (value === LOGIN_PROFILE.GESTOR) return LOGIN_PROFILE.GESTOR;
-  if (value === LOGIN_PROFILE.ADMIN) return LOGIN_PROFILE.ADMIN;
-  return LOGIN_PROFILE.FREELANCER;
-}
-
 export function getLoginProfileLabel(profile: LoginProfile): string {
   return LOGIN_PROFILE_CONFIG.find((item) => item.id === profile)?.label ?? "Usuário";
 }

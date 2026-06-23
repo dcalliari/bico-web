@@ -47,8 +47,8 @@ export default function GestorPage() {
         <main className="container mx-auto px-4 py-20 text-center">
           <p className="text-lg font-bold text-slate-900 dark:text-white">Área do gestor</p>
           <p className="text-sm text-slate-500 dark:text-gray-400 mt-2">
-            <Link href="/login?perfil=gestor" className="text-[#2563EB] hover:underline font-semibold">
-              Faça login como gestor
+            <Link href="/login" className="text-[#2563EB] hover:underline font-semibold">
+              Faça login
             </Link>
           </p>
         </main>

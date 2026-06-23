@@ -18,8 +18,8 @@ export default function AdminPage() {
         <main className="container mx-auto px-4 py-20 text-center">
           <p className="text-lg font-bold text-slate-900 dark:text-white">Área administrativa</p>
           <p className="text-sm text-slate-500 dark:text-gray-400 mt-2">
-            <Link href="/login?perfil=admin" className="text-[#2563EB] hover:underline font-semibold">
-              Faça login como administrador
+            <Link href="/login" className="text-[#2563EB] hover:underline font-semibold">
+              Faça login
             </Link>
           </p>
         </main>
@@ -42,8 +42,8 @@ export default function AdminPage() {
             <p className="font-semibold text-amber-800 dark:text-amber-300">Acesso restrito</p>
             <p className="text-sm text-amber-700 dark:text-amber-200/80 mt-1">
               Esta área é exclusiva para administradores.{" "}
-              <Link href="/login?perfil=admin" className="underline font-semibold">
-                Entrar como admin
+              <Link href="/login" className="underline font-semibold">
+                Fazer login
               </Link>
             </p>
           </div>

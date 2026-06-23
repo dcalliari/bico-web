@@ -3,18 +3,21 @@ import {
   isForbidden,
   isHttpError,
   isUnauthorized,
-  listarCandidaturasPendentes,
 } from "@/lib/api/client";
 import {
   LOGIN_PROFILE,
   type LoginProfile,
 } from "@/lib/constants/auth";
 
-async function verifyAdminProfile(): Promise<boolean> {
+const SILENT_REQUEST = { silent: true } as const;
+
+async function isAdminUser(): Promise<boolean> {
   try {
-    await apiClient.patch("/api/v1/admin/00000000-0000-0000-0000-000000000000/role", {
-      role: "FREELANCER",
-    });
+    await apiClient.patch(
+      "/api/v1/admin/00000000-0000-0000-0000-000000000000/role",
+      { role: "FREELANCER" },
+      SILENT_REQUEST
+    );
     return true;
   } catch (err) {
     if (isForbidden(err) || isUnauthorized(err)) return false;
@@ -23,20 +26,18 @@ async function verifyAdminProfile(): Promise<boolean> {
   }
 }
 
-export async function verifyLoginProfile(profile: LoginProfile): Promise<boolean> {
-  switch (profile) {
-    case LOGIN_PROFILE.FREELANCER:
-      return true;
-    case LOGIN_PROFILE.GESTOR:
-      try {
-        await listarCandidaturasPendentes({ page: 0, size: 1 });
-        return true;
-      } catch {
-        return false;
-      }
-    case LOGIN_PROFILE.ADMIN:
-      return verifyAdminProfile();
-    default:
-      return false;
+async function isGestorUser(): Promise<boolean> {
+  try {
+    await apiClient.get("/api/v1/candidaturas/pendentes-nivel?page=0&size=1", SILENT_REQUEST);
+    return true;
+  } catch {
+    return false;
   }
+}
+
+/** Resolve o perfil de acesso com base na role cadastrada no backend. */
+export async function resolveLoginProfile(): Promise<LoginProfile> {
+  if (await isAdminUser()) return LOGIN_PROFILE.ADMIN;
+  if (await isGestorUser()) return LOGIN_PROFILE.GESTOR;
+  return LOGIN_PROFILE.FREELANCER;
 }
