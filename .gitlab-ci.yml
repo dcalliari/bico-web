@@ -1,0 +1,14 @@
+include:
+  - project: 'calliari/plane-webhook'
+    ref: homol
+    file: '/templates/plane-sync.yml'
+
+stages:
+  - sync-plane
+
+variables:
+  GIT_CLEAN_FLAGS: none
+  DOCKER_IMAGE_TAG: $CI_COMMIT_SHORT_SHA
+
+# ── Build / Test / Deploy ────────────────────────────────────────────────────
+# (adicionar jobs de build/deploy aqui conforme a infraestrutura do web)
