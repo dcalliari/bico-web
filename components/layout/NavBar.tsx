@@ -20,10 +20,8 @@ export function NavBar({ searchQuery = "", onSearchChange }: NavBarProps) {
 
   return (
     <nav className="p-4 sticky top-0 z-50 border-b border-slate-200 dark:border-slate-800/50 bg-white/80 dark:bg-[#0F172A]/80 backdrop-blur-md transition-colors duration-300">
-      <div className="container mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-        
-        {/* Top Mobile Row (Logo + Hamburger) */}
-        <div className="flex items-center justify-between w-full gap-4 min-[780px]:grid min-[780px]:grid-cols-[auto_minmax(0,1fr)_auto] min-[780px]:items-center min-[780px]:gap-6 md:w-auto">
+      <div className="container mx-auto flex flex-col gap-4">
+        <div className="flex items-center gap-4 min-[780px]:grid min-[780px]:grid-cols-[auto_minmax(0,1fr)_auto] min-[780px]:items-center min-[780px]:gap-6">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-1 shrink-0 group">
             <span className="text-orange-500 font-bold text-xl md:text-2xl tracking-tight transition-colors group-hover:text-orange-600">Bico</span>
@@ -33,9 +31,9 @@ export function NavBar({ searchQuery = "", onSearchChange }: NavBarProps) {
             </span>
           </Link>
 
-          {/* Search centered from ~780px until desktop */}
+          {/* Search centered from ~780px upward */}
           {showSearch && (
-            <div className="relative hidden w-full min-[780px]:block lg:hidden">
+            <div className="relative hidden min-[780px]:block w-full max-w-2xl justify-self-center">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-gray-400" />
               <Input
                 value={searchQuery}
@@ -46,8 +44,42 @@ export function NavBar({ searchQuery = "", onSearchChange }: NavBarProps) {
             </div>
           )}
 
-          {/* Hamburger Menu - Visible only on Mobile/Tablet */}
-          <div className="flex items-center gap-2 justify-end lg:hidden">
+          {/* Actions */}
+          <div className="ml-auto flex items-center gap-2">
+            <Link
+              href="/candidaturas"
+              className="hidden min-[780px]:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-slate-500 dark:text-gray-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1E293B] transition-colors duration-200 shrink-0"
+            >
+              <FileText size={16} />
+              Candidaturas
+            </Link>
+
+            <div className="hidden min-[780px]:flex items-center gap-2 text-slate-500 dark:text-gray-400 shrink-0">
+              <Button variant="ghost" size="icon" className="hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1E293B] rounded-full transition-colors"><Mail size={18} /></Button>
+              <Button variant="ghost" size="icon" className="hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1E293B] rounded-full transition-colors"><MapIcon size={18} /></Button>
+              <Button variant="ghost" size="icon" className="hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1E293B] rounded-full relative transition-colors">
+                <Bell size={18} />
+                <span className="absolute top-2 right-2.5 w-1.5 h-1.5 bg-orange-500 rounded-full"></span>
+              </Button>
+
+              <div className="flex items-center justify-center">
+                <ModeToggle />
+              </div>
+
+              {isAuthenticated ? (
+                <UserMenu />
+              ) : (
+                <Link
+                  href="/login"
+                  className="ml-4 px-4 py-2 rounded-full text-sm font-semibold bg-orange-500 text-white hover:bg-orange-600 transition-colors"
+                >
+                  Entrar
+                </Link>
+              )}
+            </div>
+
+            {/* Hamburger Menu - Visible only below 780px */}
+            <div className="flex items-center gap-2 justify-end min-[780px]:hidden">
             {/* Se o usuário estiver logado no mobile, o avatar aparece direto na árvore principal ao lado do menu */}
             {isAuthenticated && <UserMenu />}
             
@@ -108,11 +140,12 @@ export function NavBar({ searchQuery = "", onSearchChange }: NavBarProps) {
               </SheetContent>
             </Sheet>
           </div>
+          </div>
         </div>
 
-        {/* Search Bar */}
+        {/* Search Bar below 780px */}
         {showSearch && (
-          <div className="relative w-full lg:hidden min-[780px]:hidden">
+          <div className="relative w-full min-[780px]:hidden">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-gray-400" />
             <Input
               value={searchQuery}
@@ -122,40 +155,6 @@ export function NavBar({ searchQuery = "", onSearchChange }: NavBarProps) {
             />
           </div>
         )}
-
-        {/* Desktop - Candidaturas Link */}
-        <Link
-          href="/candidaturas"
-          className="hidden lg:flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-slate-500 dark:text-gray-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1E293B] transition-colors duration-200 shrink-0"
-        >
-          <FileText size={16} />
-          Candidaturas
-        </Link>
-
-        {/* Desktop Menu - Hidden on Mobile/Tablet */}
-        <div className="hidden lg:flex items-center gap-2 text-slate-500 dark:text-gray-400 shrink-0">
-          <Button variant="ghost" size="icon" className="hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1E293B] rounded-full transition-colors"><Mail size={18} /></Button>
-          <Button variant="ghost" size="icon" className="hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1E293B] rounded-full transition-colors"><MapIcon size={18} /></Button> 
-          <Button variant="ghost" size="icon" className="hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1E293B] rounded-full relative transition-colors">
-            <Bell size={18} />
-            <span className="absolute top-2 right-2.5 w-1.5 h-1.5 bg-orange-500 rounded-full"></span>
-          </Button>
-          
-          <div className="flex items-center justify-center">
-            <ModeToggle />
-          </div>
-
-          {isAuthenticated ? (
-            <UserMenu />
-          ) : (
-            <Link
-              href="/login"
-              className="ml-4 px-4 py-2 rounded-full text-sm font-semibold bg-orange-500 text-white hover:bg-orange-600 transition-colors"
-            >
-              Entrar
-            </Link>
-          )}
-        </div>
       </div>
     </nav>
   );
