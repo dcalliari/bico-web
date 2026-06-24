@@ -1,22 +1,7 @@
-import { getToken } from "@/lib/api/client";
-
-interface JwtPayload {
-  sub?: string;
-}
+import { getJwtSubject } from "@/lib/auth/jwt";
 
 export function getSessionLogin(): string | null {
-  const token = getToken();
-  if (!token) return null;
-
-  try {
-    const payloadSegment = token.split(".")[1];
-    if (!payloadSegment) return null;
-
-    const payload = JSON.parse(atob(payloadSegment)) as JwtPayload;
-    return typeof payload.sub === "string" ? payload.sub : null;
-  } catch {
-    return null;
-  }
+  return getJwtSubject();
 }
 
 export function getSessionInitials(login: string): string {

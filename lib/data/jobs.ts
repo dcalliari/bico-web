@@ -1,4 +1,4 @@
-import type { Job } from '@/types';
+/*import type { Job } from '@/types';
 import { withInferredCategory } from '@/lib/utils/job-category';
 
 type RawJob = Omit<Job, "categoria">;
@@ -12,7 +12,7 @@ type RawJob = Omit<Job, "categoria">;
  * - Share data across multiple components
  * - Test components with different data sets
  */
-const RAW_JOB_DATA: RawJob[] = [
+/*const RAW_JOB_DATA: RawJob[] = [
   {
     id: 1,
     tipo: "Faxina Residencial",
@@ -226,3 +226,4 @@ const RAW_JOB_DATA: RawJob[] = [
 ];
 
 export const JOB_DATA: Job[] = RAW_JOB_DATA.map(withInferredCategory);
+*/
