@@ -8,7 +8,7 @@ const navItems = [
   { id: "inicio", icon: Home, label: "Inicio", href: "/" },
   { id: "busca", icon: Search, label: "Busca", href: "/" },
   { id: "vagas", icon: FileText, label: "Candidaturas", href: "/candidaturas" },
-  { id: "perfil", icon: User, label: "Perfil", href: "/" },
+  { id: "perfil", icon: User, label: "Perfil", href: "/perfil" },
 ];
 
 export function BottomNav() {
@@ -18,7 +18,10 @@ export function BottomNav() {
     <>
       <nav className="fixed bottom-0 left-0 right-0 z-50 flex md:hidden items-center justify-around px-4 py-2 border-t border-slate-200 dark:border-slate-800/50 bg-white/80 dark:bg-[#0F172A]/80 backdrop-blur-md transition-colors duration-300">
         {navItems.map(({ id, icon: Icon, label, href }) => {
-          const isActive = (pathname === "/candidaturas" && id === "vagas") || (pathname === "/" && id === "inicio");
+          const isActive =
+            (pathname === "/candidaturas" && id === "vagas") ||
+            (pathname === "/" && id === "inicio") ||
+            (pathname === "/perfil" && id === "perfil");
 
           return (
             <Link

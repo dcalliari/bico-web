@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 const BACKEND_API_URL =
   process.env.BACKEND_API_URL ?? "http://10.188.188.21:18080";
 
+const PROXY_TIMEOUT_MS = 8_000;
+
 async function proxyRequest(
   request: NextRequest,
   context: { params: Promise<{ path: string[] }> }
@@ -23,8 +25,7 @@ async function proxyRequest(
     if (
       normalizedKey === "host" ||
       normalizedKey === "connection" ||
-      normalizedKey === "cookie" ||
-      normalizedKey === "authorization"
+      normalizedKey === "cookie"
     ) {
       continue;
     }
@@ -45,6 +46,7 @@ async function proxyRequest(
       method: request.method,
       headers,
       body,
+      signal: AbortSignal.timeout(PROXY_TIMEOUT_MS),
     });
   } catch {
     return NextResponse.json(

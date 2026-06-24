@@ -3,14 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { ChevronDown, LogOut } from "lucide-react";
+import { ChevronDown, LogOut, UserRound } from "lucide-react";
 
 import { useAuth } from "@/hooks/useAuth";
 import { clearSession } from "@/lib/api/client";
 
 export function UserMenu() {
   const router = useRouter();
-  const { displayName, initials } = useAuth();
+  const { displayName, initials, profileLabel } = useAuth();
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -64,8 +64,23 @@ export function UserMenu() {
         >
           <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700/50">
             <p className="text-sm font-semibold text-slate-900 dark:text-white">{displayName}</p>
-            <p className="text-xs text-slate-500 dark:text-gray-400 mt-0.5">Minha conta</p>
+            <p className="text-xs text-slate-500 dark:text-gray-400 mt-0.5">
+              {profileLabel ?? "Minha conta"}
+            </p>
           </div>
+
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              router.push("/perfil");
+            }}
+            className="w-full flex items-center gap-2 px-4 py-3 text-sm text-slate-700 dark:text-gray-200 hover:bg-slate-50 dark:hover:bg-[#0F172A] transition-colors"
+          >
+            <UserRound size={16} />
+            Meu perfil
+          </button>
 
           <button
             type="button"

@@ -1,8 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { isAuthenticated, listarMinhasCandidaturas } from "@/lib/api/client";
+import { useAuth } from "@/hooks/useAuth";
+import { listarMinhasCandidaturas } from "@/lib/api/client";
+import {
+  mapFilterToBackendStatus,
+  shouldFilterEmAndamentoClientSide,
+} from "@/lib/mappers/candidatura-filter";
 import { mapCandidaturaDtoToUi } from "@/lib/mappers/candidatura-to-ui";
 import {
   CANDIDATURA_FILTER_ALL,
@@ -12,21 +17,37 @@ import {
 } from "@/types/candidaturas";
 
 export function useCandidaturas() {
+  const { isAuthenticated } = useAuth();
   const [activeFilter, setActiveFilter] = useState<CandidaturaFilter>(CANDIDATURA_FILTER_ALL);
   const [candidaturas, setCandidaturas] = useState<Candidatura[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function loadCandidaturas() {
-      if (!isAuthenticated()) {
+      if (!isAuthenticated) {
         setCandidaturas([]);
         setLoading(false);
         return;
       }
 
+      setLoading(true);
+
       try {
-        const dtos = await listarMinhasCandidaturas({ page: 0, size: 50 });
-        setCandidaturas(dtos.map(mapCandidaturaDtoToUi));
+        const backendStatus = mapFilterToBackendStatus(activeFilter);
+        const dtos = await listarMinhasCandidaturas({
+          page: 0,
+          size: 50,
+          status: backendStatus,
+        });
+        let mapped = dtos.map(mapCandidaturaDtoToUi);
+
+        if (shouldFilterEmAndamentoClientSide(activeFilter)) {
+          mapped = mapped.filter(
+            (candidatura) => candidatura.status === CANDIDATURA_STATUS.EM_ANDAMENTO
+          );
+        }
+
+        setCandidaturas(mapped);
       } catch {
         setCandidaturas([]);
       } finally {
@@ -35,15 +56,9 @@ export function useCandidaturas() {
     }
 
     void loadCandidaturas();
-  }, []);
+  }, [activeFilter, isAuthenticated]);
 
-  const filteredCandidaturas = useMemo(
-    () =>
-      activeFilter === CANDIDATURA_FILTER_ALL
-        ? candidaturas
-        : candidaturas.filter((candidatura) => candidatura.status === activeFilter),
-    [activeFilter, candidaturas]
-  );
+  const filteredCandidaturas = candidaturas;
 
   const stats = useMemo(() => {
     const approved = candidaturas.filter(
@@ -70,6 +85,6 @@ export function useCandidaturas() {
     filteredCandidaturas,
     stats,
     loading,
-    isAuthenticated: isAuthenticated(),
+    isAuthenticated,
   };
 }

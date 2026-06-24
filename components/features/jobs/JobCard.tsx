@@ -94,16 +94,6 @@ export function JobCard({ jobs }: JobCardProps) {
           );
         })}
       </div>
-
-      {/* --- PAGINAÇÃO --- */}
-      <div className="flex justify-center items-center gap-1.5 mt-10 mb-8">
-        <button className="w-8 h-8 rounded-md bg-[#2563EB] text-white flex items-center justify-center text-[13px] font-medium shadow-sm shadow-blue-500/20 dark:shadow-blue-900/20">1</button>
-        <button className="w-8 h-8 rounded-md text-slate-600 dark:text-gray-400 hover:bg-slate-100 dark:hover:bg-[#1E293B] hover:text-slate-900 dark:hover:text-white flex items-center justify-center text-[13px] font-medium transition-colors">2</button>
-        <button className="w-8 h-8 rounded-md text-slate-600 dark:text-gray-400 hover:bg-slate-100 dark:hover:bg-[#1E293B] hover:text-slate-900 dark:hover:text-white flex items-center justify-center text-[13px] font-medium transition-colors">3</button>
-        <span className="w-8 h-8 flex items-center justify-center text-slate-400 dark:text-gray-500 tracking-widest text-xs">...</span>
-        <button className="w-8 h-8 rounded-md text-slate-600 dark:text-gray-400 hover:bg-slate-100 dark:hover:bg-[#1E293B] hover:text-slate-900 dark:hover:text-white flex items-center justify-center text-[13px] font-medium transition-colors">8</button>
-        <button className="w-8 h-8 rounded-md text-slate-600 dark:text-gray-400 hover:bg-slate-100 dark:hover:bg-[#1E293B] hover:text-slate-900 dark:hover:text-white flex items-center justify-center text-[13px] font-medium transition-colors border border-transparent hover:border-slate-200 dark:hover:border-[#334155]/50">&gt;</button>
-      </div>
     </div>
   );
 }

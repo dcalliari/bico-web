@@ -19,7 +19,7 @@ export function mapBicoToJob(bico: ListBicosDto): Job {
     tipo: bico.name,
     categoria: bico.bicosFilter,
     valor: bico.price,
-    bairro: bico.city,
+    bairro: bico.cidadeName,
     distancia: "",
     horario,
     descricaoCurta: bico.description,

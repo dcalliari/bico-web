@@ -1,16 +1,17 @@
 import { Zap, MapPin, ArrowUpDown } from "lucide-react";
 
 import {
-  DEFAULT_JOB_CITY,
+  DEFAULT_JOB_CITY_ID,
   JOB_CITIES,
   JOB_SORT,
   JOB_SORT_OPTIONS,
+  type JobCityId,
   type JobSort,
 } from "@/lib/constants/job-filters";
 
 interface HeroSectionProps {
-  selectedCity: string;
-  onCityChange: (city: string) => void;
+  selectedCityId: JobCityId;
+  onCityChange: (cityId: JobCityId) => void;
   sortBy: JobSort;
   onSortChange: (sort: JobSort) => void;
 }
@@ -19,7 +20,7 @@ const selectClassName =
   "text-xs font-medium text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-[#334155] border border-slate-200 dark:border-[#334155] bg-white dark:bg-[#1E293B] px-3 py-2 rounded-lg transition-colors shadow-sm dark:shadow-none outline-none focus-visible:ring-1 focus-visible:ring-orange-500/50";
 
 export function HeroSection({
-  selectedCity,
+  selectedCityId,
   onCityChange,
   sortBy,
   onSortChange,
@@ -59,13 +60,13 @@ export function HeroSection({
           <label className="flex items-center gap-2">
             <MapPin size={14} className="text-slate-400 dark:text-gray-500" />
             <select
-              value={selectedCity}
-              onChange={(event) => onCityChange(event.target.value)}
+              value={selectedCityId}
+              onChange={(event) => onCityChange(Number(event.target.value) as JobCityId)}
               className={selectClassName}
               aria-label="Filtrar por cidade"
             >
               {JOB_CITIES.map((city) => (
-                <option key={city.value} value={city.value}>
+                <option key={city.id} value={city.id}>
                   {city.label}
                 </option>
               ))}
@@ -77,4 +78,4 @@ export function HeroSection({
   );
 }
 
-export { DEFAULT_JOB_CITY, JOB_SORT };
+export { DEFAULT_JOB_CITY_ID, JOB_SORT };

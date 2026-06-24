@@ -2,17 +2,16 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { HeroSection, DEFAULT_JOB_CITY, JOB_SORT } from "@/components/features/jobs/HeroSection";
+import { HeroSection, DEFAULT_JOB_CITY_ID, JOB_SORT } from "@/components/features/jobs/HeroSection";
 import { Categorias } from "@/components/features/jobs/Categorias";
 import { JobCard } from "@/components/features/jobs/JobCard";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { NavBar } from "@/components/layout/NavBar";
-import { useAuth } from "@/hooks/useAuth";
-import { listBicos, isUnauthorized } from "@/lib/api/client";
+import { listBicos, isHttpError } from "@/lib/api/client";
 import { mapBicoToJob } from "@/lib/mappers/bico-to-job";
 import type { Job } from "@/types";
 import type { BicosFilter } from "@/types/job";
-import type { JobSort } from "@/lib/constants/job-filters";
+import type { JobCityId, JobSort } from "@/lib/constants/job-filters";
 import { useToast } from "@/components/ui/toast";
 import {
   filterJobsByCategory,
@@ -25,25 +24,24 @@ export default function BicoVagas() {
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState<BicosFilter | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCity, setSelectedCity] = useState<string>(DEFAULT_JOB_CITY);
+  const [selectedCityId, setSelectedCityId] = useState<JobCityId>(DEFAULT_JOB_CITY_ID);
   const [sortBy, setSortBy] = useState<JobSort>(JOB_SORT.RECENT);
   const { toast } = useToast();
-  const { isAuthenticated } = useAuth();
 
   const loadJobs = useCallback(
-    async (city: string) => {
+    async (cidadeId: JobCityId) => {
       setLoading(true);
 
       try {
-        const bicos = await listBicos({ city });
+        const bicos = await listBicos({ cidadeId, page: 0, size: 50 });
         setJobs(bicos.map(mapBicoToJob));
       } catch (err) {
         setJobs([]);
-        if (isUnauthorized(err)) {
-          toast("Faça login para ver as vagas.", "error");
+        if (isHttpError(err) && err.status === 0) {
+          toast("Falha de conexão com o servidor.", "error");
           return;
         }
-        toast("Backend indisponível.", "error");
+        toast("Não foi possível carregar as vagas.", "error");
       } finally {
         setLoading(false);
       }
@@ -52,8 +50,8 @@ export default function BicoVagas() {
   );
 
   useEffect(() => {
-    void loadJobs(selectedCity);
-  }, [loadJobs, selectedCity, isAuthenticated]);
+    void loadJobs(selectedCityId);
+  }, [loadJobs, selectedCityId]);
 
   const displayedJobs = useMemo(() => {
     let result = jobs;
@@ -66,8 +64,8 @@ export default function BicoVagas() {
     <>
       <NavBar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
       <HeroSection
-        selectedCity={selectedCity}
-        onCityChange={setSelectedCity}
+        selectedCityId={selectedCityId}
+        onCityChange={setSelectedCityId}
         sortBy={sortBy}
         onSortChange={setSortBy}
       />

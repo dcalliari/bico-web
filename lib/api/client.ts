@@ -1,4 +1,6 @@
 import { notifySessionChanged } from "@/lib/auth/session-events";
+import { clearCachedUserProfile } from "@/lib/auth/current-user";
+import { clearLoginProfile } from "@/lib/auth/session-profile";
 import type { BicosFilter } from "@/types/job";
 
 export interface ApiError {
@@ -27,18 +29,30 @@ export type ApiRequestOptions = {
     headers?: HeadersInit;
     body?: BodyInit | Record<string, unknown> | object | null;
     token?: string | null;
+    /** Não exibe alertas globais (ex.: sondagem de permissão no login). */
+    silent?: boolean;
 };
 
 const API_PATHS = {
     AUTH_LOGIN: "/auth/login",
     AUTH_REGISTER: "/auth/register",
     BICOS_LIST: "/api/v1/bicos",
+    BICOS_REGISTRAR: "/api/v1/bicos/registrar",
+    bicosByUser: (userId: string) => `/api/v1/bicos/${userId}`,
+    bicosAtualizar: (id: number) => `/api/v1/bicos/${id}/atualizar`,
+    USER_ME: "/api/v1/user/me",
+    USERS_LIST: "/api/v1/user",
+    userById: (userId: string) => `/api/v1/user/${userId}`,
     CANDIDATURAS_USUARIO: "/api/v1/candidaturas/usuario",
+    CANDIDATURAS_PENDENTES: "/api/v1/candidaturas/pendentes-nivel",
     candidatar: (id: number) => `/api/v1/candidaturas/${id}/candidatar`,
+    candidaturaAprovar: (id: number) => `/api/v1/candidaturas/${id}/aprovar`,
+    candidaturaRejeitar: (id: number) => `/api/v1/candidaturas/${id}/rejeitar`,
 } as const;
 
 const TOKEN_KEY = "bico:jwt-token";
 const DEFAULT_BASE_URL = "/api-backend";
+const REQUEST_TIMEOUT_MS = 12_000;
 
 export interface LoginResponseDTO {
     token: string;
@@ -59,7 +73,7 @@ export interface ListBicosDto {
     id: number;
     name: string;
     description: string;
-    city: string;
+    cidadeName: string;
     price: number;
     bicosFilter: BicosFilter;
     dataHoraServico: string;
@@ -67,6 +81,24 @@ export interface ListBicosDto {
 
 export interface ListBicosParams {
     cidadeId?: number;
+    page?: number;
+    size?: number;
+}
+
+export interface UserDto {
+    id: string;
+    login: string;
+    mail: string;
+    createdAt: string;
+    deletedAt?: string | null;
+}
+
+export interface UpdateUserDto {
+    login: string;
+    mail: string;
+}
+
+export interface ListUsersParams {
     page?: number;
     size?: number;
 }
@@ -85,11 +117,37 @@ export interface CandidaturasDto {
     bicos: string;
 }
 
+export interface CandidaturaPendenteDto {
+    id: number;
+    status: BackendCandidaturaStatus;
+    user: string;
+    bico: string;
+    bicoTipo: string;
+    bicoValor: number;
+}
+
+export interface ListCandidaturasPendentesParams {
+    page?: number;
+    size?: number;
+}
+
 export interface ListCandidaturasParams {
     status?: BackendCandidaturaStatus;
     page?: number;
     size?: number;
 }
+
+export interface BicoFormDto {
+    name: string;
+    description: string;
+    price: number;
+    bicosFilter: BicosFilter;
+    cidadeId: number;
+    dataHoraServico: string;
+}
+
+export type RegisterBicoDto = BicoFormDto;
+export type UpdateBicoDto = BicoFormDto;
 
 function canUseLocalStorage() {
     return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
@@ -122,6 +180,8 @@ export function saveSession(token: string): void {
 
 export function clearSession(): void {
     clearToken();
+    clearLoginProfile();
+    clearCachedUserProfile();
 }
 
 function getBaseUrl() {
@@ -148,7 +208,7 @@ async function request<T>(path: string, options: ApiRequestOptions = {}): Promis
         headers.set("Content-Type", "application/json");
     }
 
-    const token = options.token ?? getToken();
+    const token = options.token !== undefined ? options.token : getToken();
     if (token) headers.set("Authorization", `Bearer ${token}`);
 
     let res: Response;
@@ -159,6 +219,7 @@ async function request<T>(path: string, options: ApiRequestOptions = {}): Promis
             body: bodyIsForm || typeof options.body === "string" || options.body === undefined
                 ? (options.body as BodyInit)
                 : JSON.stringify(options.body),
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         });
     } catch (error: unknown) {
         throw new HttpError({
@@ -180,10 +241,10 @@ async function request<T>(path: string, options: ApiRequestOptions = {}): Promis
                 clearToken();
             }
         }
-        if (res.status === 403) {
+        if (res.status === 403 && !options.silent) {
             alert("Você não tem permissão para acessar esta página.");
         }
-        if (res.status >= 500) {
+        if (res.status >= 500 && !options.silent) {
             alert("Erro ao processar a requisição. Por favor, tente novamente mais tarde.");
         }
 
@@ -226,24 +287,56 @@ export const apiClient = {
     },
 
     listBicos(params: ListBicosParams = {}) {
-    const page = params.page ?? 0;
-    const size = params.size ?? 10;
+        const page = params.page ?? 0;
+        const size = params.size ?? 50;
 
-    const queryObj: Record<string, string> = {
-        page: String(page),
-        size: String(size),
-    };
+        const queryObj: Record<string, string> = {
+            page: String(page),
+            size: String(size),
+        };
 
-    if (params.cidadeId !== undefined) {
-        queryObj.cidadeId = String(params.cidadeId);
-    }
+        if (params.cidadeId !== undefined) {
+            queryObj.cidadeId = String(params.cidadeId);
+        }
 
-    const query = new URLSearchParams(queryObj);
+        const query = new URLSearchParams(queryObj);
 
-    return this.get<ListBicosDto[]>(`${API_PATHS.BICOS_LIST}?${query.toString()}`, {
-        token: null
-    });
-},
+        return this.get<ListBicosDto[]>(`${API_PATHS.BICOS_LIST}?${query.toString()}`, {
+            token: null,
+        });
+    },
+
+    listBicosByUser(userId: string, params: ListBicosParams = {}) {
+        const page = params.page ?? 0;
+        const size = params.size ?? 20;
+
+        const searchParams = new URLSearchParams({
+            page: String(page),
+            size: String(size),
+        });
+
+        return this.get<ListBicosDto[]>(
+            `${API_PATHS.bicosByUser(userId)}?${searchParams.toString()}`
+        );
+    },
+
+    getUserById(userId: string) {
+        return this.get<UserDto>(API_PATHS.userById(userId));
+    },
+
+    listUsers(params: ListUsersParams = {}, opts?: Omit<ApiRequestOptions, "method">) {
+        const page = params.page ?? 0;
+        const size = params.size ?? 50;
+        const searchParams = new URLSearchParams({
+            page: String(page),
+            size: String(size),
+        });
+        return this.get<UserDto[]>(`${API_PATHS.USERS_LIST}?${searchParams.toString()}`, opts);
+    },
+
+    updateMe(body: UpdateUserDto) {
+        return this.patch<unknown>(API_PATHS.USER_ME, body);
+    },
 
     candidatar(jobId: number) {
         return this.post<unknown>(API_PATHS.candidatar(jobId));
@@ -266,6 +359,37 @@ export const apiClient = {
             `${API_PATHS.CANDIDATURAS_USUARIO}?${searchParams.toString()}`
         );
     },
+
+    listarCandidaturasPendentes(params: ListCandidaturasPendentesParams = {}) {
+        const page = params.page ?? 0;
+        const size = params.size ?? 20;
+
+        const searchParams = new URLSearchParams({
+            page: String(page),
+            size: String(size),
+        });
+
+        return this.get<CandidaturaPendenteDto[]>(
+            `${API_PATHS.CANDIDATURAS_PENDENTES}?${searchParams.toString()}`
+        );
+    },
+
+    aprovarCandidatura(id: number) {
+        return this.post<unknown>(API_PATHS.candidaturaAprovar(id));
+    },
+
+    rejeitarCandidatura(id: number, motive: string) {
+        const query = new URLSearchParams({ motive });
+        return this.post<unknown>(`${API_PATHS.candidaturaRejeitar(id)}?${query.toString()}`);
+    },
+
+    registrarBico(body: RegisterBicoDto) {
+        return this.post<unknown>(API_PATHS.BICOS_REGISTRAR, body);
+    },
+
+    atualizarBico(bicosId: number, body: UpdateBicoDto) {
+        return this.patch<unknown>(API_PATHS.bicosAtualizar(bicosId), body);
+    },
 };
 
 export function login(requestBody: LoginRequestDTO) {
@@ -280,12 +404,48 @@ export function listBicos(params?: ListBicosParams) {
     return apiClient.listBicos(params);
 }
 
+export function listBicosByUser(userId: string, params?: ListBicosParams) {
+    return apiClient.listBicosByUser(userId, params);
+}
+
+export function getUserById(userId: string) {
+    return apiClient.getUserById(userId);
+}
+
+export function listUsers(params?: ListUsersParams) {
+    return apiClient.listUsers(params);
+}
+
+export function updateMe(body: UpdateUserDto) {
+    return apiClient.updateMe(body);
+}
+
 export function candidatar(jobId: number) {
     return apiClient.candidatar(jobId);
 }
 
 export function listarMinhasCandidaturas(params?: ListCandidaturasParams) {
     return apiClient.listarMinhasCandidaturas(params);
+}
+
+export function listarCandidaturasPendentes(params?: ListCandidaturasPendentesParams) {
+    return apiClient.listarCandidaturasPendentes(params);
+}
+
+export function aprovarCandidatura(id: number) {
+    return apiClient.aprovarCandidatura(id);
+}
+
+export function rejeitarCandidatura(id: number, motive: string) {
+    return apiClient.rejeitarCandidatura(id, motive);
+}
+
+export function registrarBico(body: RegisterBicoDto) {
+    return apiClient.registrarBico(body);
+}
+
+export function atualizarBico(bicosId: number, body: UpdateBicoDto) {
+    return apiClient.atualizarBico(bicosId, body);
 }
 
 export function isHttpError(err: unknown): err is HttpError {
