@@ -1,4 +1,4 @@
-import { CANDIDATURA_STATUS, type Candidatura } from "@/types/candidaturas";
+/*import { CANDIDATURA_STATUS, type Candidatura } from "@/types/candidaturas";
 
 export const CANDIDATURAS_DATA: Candidatura[] = [
   {
@@ -63,3 +63,4 @@ export const CANDIDATURAS_DATA: Candidatura[] = [
     avaliacao: 4.8,
   },
 ];
+*/

@@ -1,32 +1,25 @@
-import {
-  apiClient,
-  isForbidden,
-  isHttpError,
-  isUnauthorized,
-} from "@/lib/api/client";
-import {
-  LOGIN_PROFILE,
-  type LoginProfile,
-} from "@/lib/constants/auth";
+import { apiClient } from "@/lib/api/client";
+import { getJwtRole } from "@/lib/auth/jwt";
+import { LOGIN_PROFILE, type LoginProfile } from "@/lib/constants/auth";
+import { backendRoleToLoginProfile } from "@/lib/constants/roles";
 
 const SILENT_REQUEST = { silent: true } as const;
 
-async function isAdminUser(): Promise<boolean> {
+async function resolveBackendRole(): Promise<string | null> {
+  const jwtRole = getJwtRole();
+  if (jwtRole) return jwtRole;
+
   try {
-    await apiClient.patch(
-      "/api/v1/admin/00000000-0000-0000-0000-000000000000/role",
-      { role: "FREELANCER" },
-      SILENT_REQUEST
-    );
-    return true;
-  } catch (err) {
-    if (isForbidden(err) || isUnauthorized(err)) return false;
-    if (isHttpError(err) && (err.status === 404 || err.status === 400)) return true;
-    return false;
+    const me = await apiClient.getMe(SILENT_REQUEST);
+    if (typeof me.role === "string") return me.role;
+  } catch {
+    // GET /me pode não existir no backend atual; segue para fallback por permissão.
   }
+
+  return null;
 }
 
-async function isGestorUser(): Promise<boolean> {
+async function hasGestorAccess(): Promise<boolean> {
   try {
     await apiClient.get("/api/v1/candidaturas/pendentes-nivel?page=0&size=1", SILENT_REQUEST);
     return true;
@@ -35,9 +28,13 @@ async function isGestorUser(): Promise<boolean> {
   }
 }
 
-/** Resolve o perfil de acesso com base na role cadastrada no backend. */
+/** Resolve o perfil de acesso com base na role do JWT, em /user/me ou via leitura segura. */
 export async function resolveLoginProfile(): Promise<LoginProfile> {
-  if (await isAdminUser()) return LOGIN_PROFILE.ADMIN;
-  if (await isGestorUser()) return LOGIN_PROFILE.GESTOR;
+  const role = await resolveBackendRole();
+  if (role) {
+    return backendRoleToLoginProfile(role);
+  }
+
+  if (await hasGestorAccess()) return LOGIN_PROFILE.GESTOR;
   return LOGIN_PROFILE.FREELANCER;
 }

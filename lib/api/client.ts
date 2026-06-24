@@ -93,6 +93,13 @@ export interface UserDto {
     deletedAt?: string | null;
 }
 
+export interface UserMeDto {
+    id: string;
+    login: string;
+    mail: string;
+    role?: string;
+}
+
 export interface UpdateUserDto {
     login: string;
     mail: string;
@@ -336,6 +343,10 @@ export const apiClient = {
 
     updateMe(body: UpdateUserDto) {
         return this.patch<unknown>(API_PATHS.USER_ME, body);
+    },
+
+    getMe(opts?: Omit<ApiRequestOptions, "method">) {
+        return this.get<UserMeDto>(API_PATHS.USER_ME, opts);
     },
 
     candidatar(jobId: number) {
