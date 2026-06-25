@@ -32,7 +32,7 @@ export default function NotificacoesPage() {
           <div className="flex items-start gap-4">
             <button
               type="button"
-              onClick={() => router.back()}
+              onClick={() => router.push("/")}
               className="mt-1 inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700/50 bg-white dark:bg-[#1E293B] text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors"
               aria-label="Voltar"
             >

@@ -60,7 +60,6 @@ export function NavBar({ searchQuery = "", onSearchChange }: NavBarProps) {
                   <Mail size={18} />
                 </Link>
               </Button>
-              <Button variant="ghost" size="icon" className="hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1E293B] rounded-full transition-colors"><MapIcon size={18} /></Button>
               <Button asChild variant="ghost" size="icon" className="rounded-full relative transition-colors">
                 <Link href="/notificacoes" aria-label="Abrir notificações" className="hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1E293B]">
                   <Bell size={18} />
@@ -117,11 +116,6 @@ export function NavBar({ searchQuery = "", onSearchChange }: NavBarProps) {
                     <Mail size={18} />
                     Mensagens
                   </Link>
-
-                  <button className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#1E293B] text-left w-full transition-colors">
-                    <MapIcon size={18} />
-                    Mapa
-                  </button>
 
                   <Link
                     href="/notificacoes"
