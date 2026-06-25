@@ -2,16 +2,27 @@ import { apiClient } from "@/lib/api/client";
 import { getJwtRole } from "@/lib/auth/jwt";
 import { LOGIN_PROFILE, type LoginProfile } from "@/lib/constants/auth";
 import { backendRoleToLoginProfile } from "@/lib/constants/roles";
+import { backendEnumToCode } from "@/lib/mappers/backend-enum";
 
 const SILENT_REQUEST = { silent: true } as const;
 
+function normalizeRole(value: unknown): string | null {
+  if (typeof value === "string" && value.length > 0) return value;
+  if (value && typeof value === "object") {
+    const code = backendEnumToCode(value as { codigo?: string; descricao?: string });
+    if (code) return code;
+  }
+  return null;
+}
+
 async function resolveBackendRole(): Promise<string | null> {
-  const jwtRole = getJwtRole();
+  const jwtRole = normalizeRole(getJwtRole());
   if (jwtRole) return jwtRole;
 
   try {
     const me = await apiClient.getMe(SILENT_REQUEST);
-    if (typeof me.role === "string") return me.role;
+    const role = normalizeRole(me.role);
+    if (role) return role;
   } catch {
     // GET /me pode não existir no backend atual; segue para fallback por permissão.
   }

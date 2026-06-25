@@ -1,6 +1,7 @@
 import { notifySessionChanged } from "@/lib/auth/session-events";
 import { clearCachedUserProfile } from "@/lib/auth/current-user";
 import { clearLoginProfile } from "@/lib/auth/session-profile";
+import type { BackendEnumField } from "@/lib/mappers/backend-enum";
 import type { BicosFilter } from "@/types/job";
 
 export interface ApiError {
@@ -97,7 +98,7 @@ export interface UserMeDto {
     id: string;
     login: string;
     mail: string;
-    role?: string;
+    role?: BackendEnumField;
 }
 
 export interface UpdateUserDto {
@@ -119,14 +120,14 @@ export type BackendCandidaturaStatus =
 
 export interface CandidaturasDto {
     id: number;
-    status: BackendCandidaturaStatus;
+    status: BackendEnumField;
     dataSolicitacao: string;
     bicos: string;
 }
 
 export interface CandidaturaPendenteDto {
     id: number;
-    status: BackendCandidaturaStatus;
+    status: BackendEnumField;
     user: string;
     bico: string;
     bicoTipo: string;
@@ -244,7 +245,7 @@ async function request<T>(path: string, options: ApiRequestOptions = {}): Promis
 
         if (res.status === 401) {
             const isAuthRoute = path.startsWith("/auth/");
-            if (!isAuthRoute) {
+            if (!isAuthRoute && !options.silent) {
                 clearToken();
             }
         }
@@ -313,7 +314,7 @@ export const apiClient = {
         });
     },
 
-    listBicosByUser(userId: string, params: ListBicosParams = {}) {
+    listBicosByUser(userId: string, params: ListBicosParams = {}, opts?: Omit<ApiRequestOptions, "method">) {
         const page = params.page ?? 0;
         const size = params.size ?? 20;
 
@@ -323,7 +324,8 @@ export const apiClient = {
         });
 
         return this.get<ListBicosDto[]>(
-            `${API_PATHS.bicosByUser(userId)}?${searchParams.toString()}`
+            `${API_PATHS.bicosByUser(userId)}?${searchParams.toString()}`,
+            opts
         );
     },
 
@@ -371,7 +373,10 @@ export const apiClient = {
         );
     },
 
-    listarCandidaturasPendentes(params: ListCandidaturasPendentesParams = {}) {
+    listarCandidaturasPendentes(
+        params: ListCandidaturasPendentesParams = {},
+        opts?: Omit<ApiRequestOptions, "method">
+    ) {
         const page = params.page ?? 0;
         const size = params.size ?? 20;
 
@@ -381,7 +386,8 @@ export const apiClient = {
         });
 
         return this.get<CandidaturaPendenteDto[]>(
-            `${API_PATHS.CANDIDATURAS_PENDENTES}?${searchParams.toString()}`
+            `${API_PATHS.CANDIDATURAS_PENDENTES}?${searchParams.toString()}`,
+            opts
         );
     },
 

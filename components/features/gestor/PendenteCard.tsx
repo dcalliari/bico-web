@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { CandidaturaPendenteDto } from "@/lib/api/client";
+import { formatBackendEnum } from "@/lib/mappers/backend-enum";
 import { AUTH_INPUT_CLASSNAME } from "@/lib/constants/forms";
 
 interface PendenteCardProps {
@@ -42,12 +43,12 @@ export function PendenteCard({ item, actionId, onAprovar, onRejeitar }: Pendente
           </p>
         </div>
         <span className="rounded-full bg-blue-100 dark:bg-blue-500/20 px-3 py-1 text-xs font-semibold text-blue-700 dark:text-blue-300">
-          {item.status}
+          {formatBackendEnum(item.status)}
         </span>
       </div>
 
       <p className="mt-3 text-sm font-medium text-orange-600 dark:text-orange-400">
-        R$ {item.bicoValor.toFixed(2)}
+        R$ {Number(item.bicoValor).toFixed(2)}
       </p>
 
       {!showReject ? (

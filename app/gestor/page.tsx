@@ -24,10 +24,11 @@ import type { ListBicosDto } from "@/lib/api/client";
 import { LOGIN_PROFILE } from "@/lib/constants/auth";
 
 export default function GestorPage() {
-  const { isAuthenticated, loginProfile } = useAuth();
+  const { isAuthenticated, isMounted, loginProfile } = useAuth();
   const { toast } = useToast();
   const canManage = Boolean(
-    isAuthenticated &&
+    isMounted &&
+      isAuthenticated &&
       loginProfile &&
       (loginProfile === LOGIN_PROFILE.GESTOR || loginProfile === LOGIN_PROFILE.ADMIN)
   );
@@ -39,7 +40,7 @@ export default function GestorPage() {
 
   const createInitial = useMemo(() => emptyBicoForm(), []);
 
-  if (!loading && !isAuthenticated) {
+  if (isMounted && !isAuthenticated) {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-[#0F172A] text-slate-800 dark:text-slate-200 pb-24">
         <NavBar />

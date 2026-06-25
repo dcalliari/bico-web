@@ -46,9 +46,11 @@ const LOGGED_OUT_STATE: AuthState = {
 
 export function useAuth() {
   const [auth, setAuth] = useState<AuthState>(LOGGED_OUT_STATE);
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
     setAuth(readAuthState());
+    setIsMounted(true);
 
     function syncAuthState() {
       setAuth(readAuthState());
@@ -63,5 +65,5 @@ export function useAuth() {
     };
   }, []);
 
-  return auth;
+  return { ...auth, isMounted };
 }

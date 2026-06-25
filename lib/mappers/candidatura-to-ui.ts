@@ -1,11 +1,13 @@
 import { CANDIDATURA_STATUS, type Candidatura } from "@/types/candidaturas";
 
 import type { BackendCandidaturaStatus, CandidaturasDto } from "@/lib/api/client";
+import { backendEnumToCode } from "@/lib/mappers/backend-enum";
 
 const DEFAULT_BAIRRO = "Belém, PA";
 
-function mapBackendStatusToUi(status: BackendCandidaturaStatus) {
-  switch (status) {
+function mapBackendStatusToUi(status: CandidaturasDto["status"]) {
+  const code = backendEnumToCode(status) as BackendCandidaturaStatus;
+  switch (code) {
     case "APROVADO":
       return CANDIDATURA_STATUS.APROVADO;
     case "REJEITADO":

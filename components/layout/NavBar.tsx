@@ -15,7 +15,7 @@ interface NavBarProps {
 }
 
 export function NavBar({ searchQuery = "", onSearchChange }: NavBarProps) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isMounted } = useAuth();
   const showSearch = Boolean(onSearchChange);
 
   return (
@@ -66,22 +66,24 @@ export function NavBar({ searchQuery = "", onSearchChange }: NavBarProps) {
                 <ModeToggle />
               </div>
 
-              {isAuthenticated ? (
+              {isMounted && isAuthenticated ? (
                 <UserMenu />
-              ) : (
+              ) : isMounted ? (
                 <Link
                   href="/login"
                   className="ml-4 px-4 py-2 rounded-full text-sm font-semibold bg-orange-500 text-white hover:bg-orange-600 transition-colors"
                 >
                   Entrar
                 </Link>
+              ) : (
+                <span className="ml-4 inline-block h-9 w-20" aria-hidden />
               )}
             </div>
 
             {/* Hamburger Menu - Visible only below 780px */}
             <div className="flex items-center gap-2 justify-end min-[780px]:hidden">
             {/* Se o usuário estiver logado no mobile, o avatar aparece direto na árvore principal ao lado do menu */}
-            {isAuthenticated && <UserMenu />}
+            {isMounted && isAuthenticated && <UserMenu />}
             
             <Sheet>
               <SheetTrigger asChild>
@@ -129,7 +131,7 @@ export function NavBar({ searchQuery = "", onSearchChange }: NavBarProps) {
                   <ModeToggle />
                 </div>
 
-                {!isAuthenticated && (
+                {isMounted && !isAuthenticated && (
                   <Link
                     href="/login"
                     className="w-full text-center px-4 py-3 rounded-full text-sm font-semibold bg-orange-500 text-white hover:bg-orange-600 transition-colors"

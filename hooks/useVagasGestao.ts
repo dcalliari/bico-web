@@ -4,9 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 
 import { resolveCurrentUser } from "@/lib/auth/current-user";
 import {
-  atualizarBico,
-  listBicosByUser,
+  apiClient,
   registrarBico,
+  atualizarBico,
   type BicoFormDto,
   type ListBicosDto,
 } from "@/lib/api/client";
@@ -81,7 +81,11 @@ export function useVagasGestao(enabled: boolean) {
 
     setLoading(true);
     try {
-      const data = await listBicosByUser(userId, { page: 0, size: 50 });
+      const data = await apiClient.listBicosByUser(
+        userId,
+        { page: 0, size: 50 },
+        { silent: true }
+      );
       setBicos(data);
     } catch {
       setBicos([]);

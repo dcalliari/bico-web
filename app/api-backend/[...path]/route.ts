@@ -5,6 +5,10 @@ const BACKEND_API_URL =
 
 const PROXY_TIMEOUT_MS = 8_000;
 
+function isPublicBicosList(method: string, targetPath: string): boolean {
+  return method === "GET" && targetPath === "api/v1/bicos";
+}
+
 async function proxyRequest(
   request: NextRequest,
   context: { params: Promise<{ path: string[] }> }
@@ -32,7 +36,7 @@ async function proxyRequest(
     headers.set(key, value);
   }
 
-  if (targetPath.startsWith("api/v1/bicos")) {
+  if (isPublicBicosList(request.method, targetPath)) {
     headers.delete("cookie");
     headers.delete("authorization");
   }
