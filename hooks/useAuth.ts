@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 import {
   formatSessionDisplayName,
@@ -44,24 +44,41 @@ const LOGGED_OUT_STATE: AuthState = {
   profileLabel: null,
 };
 
+// Snapshot em cache para preservar estabilidade referencial — readAuthState()
+// retorna um novo objeto a cada chamada, o que causaria re-render infinito no
+// useSyncExternalStore se não comparássemos os valores.
+let cachedSnapshot: AuthState = LOGGED_OUT_STATE;
+
+function getSnapshot(): AuthState {
+  const next = readAuthState();
+  if (
+    next.login === cachedSnapshot.login &&
+    next.isAuthenticated === cachedSnapshot.isAuthenticated &&
+    next.displayName === cachedSnapshot.displayName &&
+    next.initials === cachedSnapshot.initials &&
+    next.loginProfile === cachedSnapshot.loginProfile &&
+    next.profileLabel === cachedSnapshot.profileLabel
+  ) {
+    return cachedSnapshot;
+  }
+  cachedSnapshot = next;
+  return cachedSnapshot;
+}
+
+function getServerSnapshot(): AuthState {
+  return LOGGED_OUT_STATE;
+}
+
+function subscribe(callback: () => void): () => void {
+  window.addEventListener(SESSION_CHANGED_EVENT, callback);
+  window.addEventListener("storage", callback);
+
+  return () => {
+    window.removeEventListener(SESSION_CHANGED_EVENT, callback);
+    window.removeEventListener("storage", callback);
+  };
+}
+
 export function useAuth() {
-  const [auth, setAuth] = useState<AuthState>(LOGGED_OUT_STATE);
-
-  useEffect(() => {
-    setAuth(readAuthState());
-
-    function syncAuthState() {
-      setAuth(readAuthState());
-    }
-
-    window.addEventListener(SESSION_CHANGED_EVENT, syncAuthState);
-    window.addEventListener("storage", syncAuthState);
-
-    return () => {
-      window.removeEventListener(SESSION_CHANGED_EVENT, syncAuthState);
-      window.removeEventListener("storage", syncAuthState);
-    };
-  }, []);
-
-  return auth;
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }

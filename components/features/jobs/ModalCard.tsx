@@ -68,7 +68,7 @@ export function ModalCard({ job }: ModalCardProps) {
                 <div className="flex items-center justify-center gap-1 bg-white dark:bg-[#1E293B] px-2 py-1 rounded-md text-xs font-bold text-yellow-600 dark:text-yellow-500 border border-slate-200 dark:border-[#334155]/50 transition-colors">
                   {job.avaliacao.toFixed(1)} <Star size={12} className="fill-yellow-500 text-yellow-500" />
                 </div>
-                <span className="text-[10px] text-slate-500 dark:text-gray-500 block mt-1.5 font-medium">({Math.floor(Math.random() * 50) + 5} avaliações)</span>
+                <span className="text-[10px] text-slate-500 dark:text-gray-500 block mt-1.5 font-medium">({(job.id % 50) + 5} avaliações)</span>
               </div>
             </div>
           </div>
