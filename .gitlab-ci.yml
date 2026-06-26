@@ -5,10 +5,117 @@ include:
 
 stages:
   - sync-plane
+  - build
+  - test
+  - deploy
 
 variables:
   GIT_CLEAN_FLAGS: none
   DOCKER_IMAGE_TAG: $CI_COMMIT_SHORT_SHA
 
-# ── Build / Test / Deploy ────────────────────────────────────────────────────
-# (adicionar jobs de build/deploy aqui conforme a infraestrutura do web)
+.ci_registry_login:
+  before_script:
+    - echo "${CI_REGISTRY_PASSWORD}" | docker login --username "${CI_REGISTRY_USER}" --password-stdin "${CI_REGISTRY}"
+
+.build_tags:
+  tags:
+    - shell
+
+.test_tags:
+  tags:
+    - shell
+
+.deploy_tags:
+  tags:
+    - ssh
+    - solar-srv1
+
+check-approval:
+  stage: .pre
+  image: alpine:latest
+  script:
+    - echo "MR precisa de revisão antes do merge"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  allow_failure: true
+
+# ── Templates ─────────────────────────────────────────────────────────────────
+.build:
+  stage: build
+  extends:
+    - .ci_registry_login
+    - .build_tags
+  script:
+    - "[ -e node_modules ] && rm -rf node_modules || true"
+    - "[ -e .next ] && rm -rf .next || true"
+    - docker compose -f docker-compose.build.yml build
+    - docker push "${CI_REGISTRY_IMAGE}:${DOCKER_IMAGE_TAG}"
+
+.test:
+  stage: test
+  extends:
+    - .test_tags
+  script:
+    - docker run --rm -w /app -v "$CI_PROJECT_DIR":/app -e CI=true node:20-alpine
+        sh -c 'npm ci && npm run lint && npm test'
+
+.deploy:
+  stage: deploy
+  extends:
+    - .ci_registry_login
+    - .deploy_tags
+  after_script:
+    - docker stack ps "${STACK_NAME}" --no-trunc || true
+
+# ── Homologação (branch homol) ────────────────────────────────────────────────
+build_homol:
+  extends: .build
+  environment:
+    name: homol
+  variables:
+    DOCKER_IMAGE_TAG: homol
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
+    - if: '$CI_COMMIT_BRANCH == "homol"'
+
+test_homol:
+  extends: .test
+  needs:
+    - job: build_homol
+      optional: true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
+    - if: '$CI_COMMIT_BRANCH == "homol"'
+
+deploy_homol:
+  extends: .deploy
+  environment:
+    name: homol
+    url: https://bico.hml.defensoria.pa.def.br
+  variables:
+    DOCKER_IMAGE_TAG: homol
+    STACK_NAME: bico-web-hm
+  needs:
+    - build_homol
+    - test_homol
+  script:
+    - docker pull "${CI_REGISTRY_IMAGE}:${DOCKER_IMAGE_TAG}"
+    - docker stack deploy --with-registry-auth --compose-file=docker-compose.deploy.hm.yml "${STACK_NAME}"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
+    - if: '$CI_COMMIT_BRANCH == "homol"'
+
+# ── Merge requests: roda lint + testes ────────────────────────────────────────
+test_merge_request:
+  extends: .test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"

@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+.gitlab
+coverage
+*.tsbuildinfo
+.env*
+README.md
+AGENTS.md
+CLAUDE.md
+.cursorrules
