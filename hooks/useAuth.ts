@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
 import {
   formatSessionDisplayName,
@@ -69,6 +69,13 @@ function getServerSnapshot(): AuthState {
   return LOGGED_OUT_STATE;
 }
 
+// Flag de hidratação via useSyncExternalStore: getServerSnapshot retorna false
+// (SSR) e getSnapshot retorna true (client), então isMounted vira true após a
+// hidratação sem precisar de setState dentro de um effect.
+const noopSubscribe = (): (() => void) => () => {};
+const getMountedSnapshot = (): boolean => true;
+const getMountedServerSnapshot = (): boolean => false;
+
 function subscribe(callback: () => void): () => void {
   window.addEventListener(SESSION_CHANGED_EVENT, callback);
   window.addEventListener("storage", callback);
@@ -81,11 +88,11 @@ function subscribe(callback: () => void): () => void {
 
 export function useAuth() {
   const auth = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const [isMounted, setIsMounted] = useState(false);
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
+  const isMounted = useSyncExternalStore(
+    noopSubscribe,
+    getMountedSnapshot,
+    getMountedServerSnapshot,
+  );
 
   return { ...auth, isMounted };
 }
