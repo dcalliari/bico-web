@@ -107,6 +107,23 @@ deploy_homol:
   script:
     - docker pull "${CI_REGISTRY_IMAGE}:${DOCKER_IMAGE_TAG}"
     - docker stack deploy --with-registry-auth --compose-file=docker-compose.deploy.hm.yml "${STACK_NAME}"
+    # docker stack deploy retorna 0 na hora (agenda em background); aqui esperamos
+    # a convergência real do serviço e falhamos o job se ele não subir.
+    - |
+      service="${STACK_NAME}_web"
+      echo "Aguardando convergência de ${service}..."
+      for i in $(seq 1 36); do
+        replicas="$(docker service ls --filter name="${service}" --format '{{.Replicas}}')"
+        echo "[${i}/36] réplicas: ${replicas}"
+        if [ "${replicas}" = "1/1" ]; then
+          echo "OK: ${service} convergido."
+          exit 0
+        fi
+        sleep 5
+      done
+      echo "ERRO: ${service} não convergiu em 180s — deploy falhou."
+      docker service ps "${service}" --no-trunc
+      exit 1
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
       when: never
