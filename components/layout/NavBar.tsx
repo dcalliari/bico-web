@@ -55,11 +55,16 @@ export function NavBar({ searchQuery = "", onSearchChange }: NavBarProps) {
             </Link>
 
             <div className="hidden min-[780px]:flex items-center gap-2 text-slate-500 dark:text-gray-400 shrink-0">
-              <Button variant="ghost" size="icon" className="hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1E293B] rounded-full transition-colors"><Mail size={18} /></Button>
-              <Button variant="ghost" size="icon" className="hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1E293B] rounded-full transition-colors"><MapIcon size={18} /></Button>
-              <Button variant="ghost" size="icon" className="hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1E293B] rounded-full relative transition-colors">
-                <Bell size={18} />
-                <span className="absolute top-2 right-2.5 w-1.5 h-1.5 bg-orange-500 rounded-full"></span>
+              <Button asChild variant="ghost" size="icon" className="rounded-full transition-colors">
+                <Link href="/mensagens" aria-label="Abrir mensagens" className="hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1E293B]">
+                  <Mail size={18} />
+                </Link>
+              </Button>
+              <Button asChild variant="ghost" size="icon" className="rounded-full relative transition-colors">
+                <Link href="/notificacoes" aria-label="Abrir notificações" className="hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1E293B]">
+                  <Bell size={18} />
+                  <span className="absolute top-2 right-2.5 w-1.5 h-1.5 bg-orange-500 rounded-full"></span>
+                </Link>
               </Button>
 
               <div className="flex items-center justify-center">
@@ -106,23 +111,24 @@ export function NavBar({ searchQuery = "", onSearchChange }: NavBarProps) {
                     Candidaturas
                   </Link>
                   
-                  <button className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#1E293B] text-left w-full transition-colors">
+                  <Link
+                    href="/mensagens"
+                    className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#1E293B] transition-colors"
+                  >
                     <Mail size={18} />
                     Mensagens
-                  </button>
+                  </Link>
 
-                  <button className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#1E293B] text-left w-full transition-colors">
-                    <MapIcon size={18} />
-                    Mapa
-                  </button>
-
-                  <button className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#1E293B] text-left w-full transition-colors justify-between">
+                  <Link
+                    href="/notificacoes"
+                    className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#1E293B] transition-colors justify-between"
+                  >
                     <span className="flex items-center gap-3">
                       <Bell size={18} />
                       Notificações
                     </span>
                     <span className="w-2 h-2 bg-orange-500 rounded-full"></span>
-                  </button>
+                  </Link>
                 </div>
 
                 {/* Mobile Footer Area (Theme + Auth) */}
