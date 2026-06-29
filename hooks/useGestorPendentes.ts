@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 
 import {
+  apiClient,
   aprovarCandidatura,
-  listarCandidaturasPendentes,
   rejeitarCandidatura,
   type CandidaturaPendenteDto,
 } from "@/lib/api/client";
@@ -23,7 +23,10 @@ export function useGestorPendentes(enabled: boolean) {
 
     setLoading(true);
     try {
-      const data = await listarCandidaturasPendentes({ page: 0, size: 50 });
+      const data = await apiClient.listarCandidaturasPendentes(
+        { page: 0, size: 50 },
+        { silent: true }
+      );
       setCandidaturas(data);
     } catch {
       setCandidaturas([]);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import {
   formatSessionDisplayName,
@@ -80,5 +80,12 @@ function subscribe(callback: () => void): () => void {
 }
 
 export function useAuth() {
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const auth = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  return { ...auth, isMounted };
 }
