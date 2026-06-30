@@ -12,6 +12,10 @@ stages:
 variables:
   GIT_CLEAN_FLAGS: none
   DOCKER_IMAGE_TAG: $CI_COMMIT_SHORT_SHA
+  # Imagem base puxada do mirror no registry interno (login via .ci_registry_login),
+  # evitando o 429 do Docker Hub no `load metadata` do BuildKit. Espelhar a imagem
+  # 1x quando trocar de versão: docker pull node:20-alpine && docker tag ... && push.
+  NODE_IMAGE: $CI_REGISTRY_IMAGE/node:20-alpine
 
 .ci_registry_login:
   before_script:
@@ -56,9 +60,12 @@ check-approval:
 .test:
   stage: test
   extends:
+    - .ci_registry_login
     - .test_tags
   script:
-    - docker run --rm -w /app -v "$CI_PROJECT_DIR":/app -e CI=true node:20-alpine
+    # Usa a imagem node do mirror interno (login no before_script) p/ não depender
+    # do Docker Hub — mesmo motivo do 429 no build.
+    - docker run --rm -w /app -v "$CI_PROJECT_DIR":/app -e CI=true "${NODE_IMAGE}"
         sh -c 'npm ci && npm run lint && npm test'
 
 .deploy:

@@ -3,4 +3,7 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile
+      args:
+        # CI sobrescreve NODE_IMAGE p/ o mirror interno; default = Docker Hub (dev local).
+        NODE_IMAGE: ${NODE_IMAGE:-node:20-alpine}
     image: ${CI_REGISTRY_IMAGE}:${DOCKER_IMAGE_TAG:-latest}

@@ -1,7 +1,13 @@
+# Imagem base parametrizada: o CI sobrescreve via --build-arg apontando pro mirror
+# interno (gitlabregistry.../node:20-alpine) p/ evitar o 429 do Docker Hub (rate
+# limit anônimo por IP do host do runner). Default mantém o Docker Hub p/ dev local.
+# ARG antes do primeiro FROM tem escopo global e vale p/ todos os estágios.
+ARG NODE_IMAGE=node:20-alpine
+
 # ==============================================================================
 # Builder
 # ==============================================================================
-FROM node:20-alpine AS deps
+FROM ${NODE_IMAGE} AS deps
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
@@ -9,7 +15,7 @@ COPY package.json package-lock.json* ./
 RUN npm ci
 
 # ------------------------------------------------------------------------------
-FROM node:20-alpine AS builder
+FROM ${NODE_IMAGE} AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -20,7 +26,7 @@ RUN npm run build
 # ==============================================================================
 # Runner
 # ==============================================================================
-FROM node:20-alpine AS runner
+FROM ${NODE_IMAGE} AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
