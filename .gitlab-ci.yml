@@ -46,8 +46,10 @@ check-approval:
     - .ci_registry_login
     - .build_tags
   script:
-    - "[ -e node_modules ] && rm -rf node_modules || true"
-    - "[ -e .next ] && rm -rf .next || true"
+    # node_modules/.next podem pertencer ao root (criados pelo `npm ci` do job .test,
+    # que roda como root no container). Limpamos via container root p/ evitar
+    # "Permissão negada" no runner shell (que roda como usuário não-root).
+    - docker run --rm -v "${CI_PROJECT_DIR}:/w" -w /w alpine:latest sh -c 'rm -rf node_modules .next' || true
     - docker compose -f docker-compose.build.yml build
     - docker push "${CI_REGISTRY_IMAGE}:${DOCKER_IMAGE_TAG}"
 
@@ -74,6 +76,17 @@ build_homol:
     name: homol
   variables:
     DOCKER_IMAGE_TAG: homol
+  script:
+    # node_modules/.next podem pertencer ao root (criados pelo `npm ci` do job .test,
+    # que roda como root no container). Limpamos via container root p/ evitar
+    # "Permissão negada" no runner shell (que roda como usuário não-root).
+    - docker run --rm -v "${CI_PROJECT_DIR}:/w" -w /w alpine:latest sh -c 'rm -rf node_modules .next' || true
+    - docker compose -f docker-compose.build.yml build
+    - docker push "${CI_REGISTRY_IMAGE}:homol"
+    # Tag imutável por commit: o deploy referencia o SHA (não a tag móvel "homol"),
+    # evitando a corrida de digest que faz os workers rejeitarem com "No such image".
+    - docker tag "${CI_REGISTRY_IMAGE}:homol" "${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHORT_SHA}"
+    - docker push "${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHORT_SHA}"
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
       when: never
@@ -99,7 +112,7 @@ deploy_homol:
     name: homol
     url: https://bico.hml.defensoria.pa.def.br
   variables:
-    DOCKER_IMAGE_TAG: homol
+    # Sem override → herda DOCKER_IMAGE_TAG = $CI_COMMIT_SHORT_SHA (tag imutável).
     STACK_NAME: bico-web-hm
   needs:
     - build_homol
