@@ -7,6 +7,7 @@ export interface JwtPayload {
   role?: string | BackendEnumObject;
   roles?: string[];
   authorities?: string[];
+  exp?: number;
 }
 
 function decodeBase64Url(segment: string): string {
@@ -57,7 +58,13 @@ function collectJwtRoleCandidates(payload: JwtPayload): string[] {
 }
 
 export function getJwtRole(): string | null {
-  const payload = decodeJwtPayload();
+  const token = getToken();
+  if (!token) return null;
+  return getJwtRoleFromToken(token);
+}
+
+export function getJwtRoleFromToken(token: string): string | null {
+  const payload = decodeJwtPayload(token);
   if (!payload) return null;
 
   for (const candidate of collectJwtRoleCandidates(payload)) {
@@ -67,4 +74,10 @@ export function getJwtRole(): string | null {
   }
 
   return null;
+}
+
+export function getJwtExpirationSeconds(token: string): number | null {
+  const payload = decodeJwtPayload(token);
+  if (!payload || typeof payload.exp !== "number") return null;
+  return payload.exp;
 }

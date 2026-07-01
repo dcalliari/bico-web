@@ -1,6 +1,8 @@
 import { notifySessionChanged } from "@/lib/auth/session-events";
+import { clearAuthTokenCookie, syncAuthTokenCookie } from "@/lib/auth/auth-cookie";
 import { clearCachedUserProfile } from "@/lib/auth/current-user";
 import { clearLoginProfile } from "@/lib/auth/session-profile";
+import { AUTH_TOKEN_STORAGE_KEY } from "@/lib/constants/auth";
 import type { BackendEnumField } from "@/lib/mappers/backend-enum";
 import type { BicosFilter } from "@/types/job";
 
@@ -51,7 +53,7 @@ const API_PATHS = {
     candidaturaRejeitar: (id: number) => `/api/v1/candidaturas/${id}/rejeitar`,
 } as const;
 
-const TOKEN_KEY = "bico:jwt-token";
+const TOKEN_KEY = AUTH_TOKEN_STORAGE_KEY;
 const DEFAULT_BASE_URL = "/api-backend";
 const REQUEST_TIMEOUT_MS = 12_000;
 
@@ -169,12 +171,14 @@ export function getToken(): string | null {
 export function setToken(token: string) {
     if (!canUseLocalStorage()) return;
     window.localStorage.setItem(TOKEN_KEY, token);
+    syncAuthTokenCookie(token);
     notifySessionChanged();
 }
 
 export function clearToken() {
     if (!canUseLocalStorage()) return;
     window.localStorage.removeItem(TOKEN_KEY);
+    clearAuthTokenCookie();
     notifySessionChanged();
 }
 
