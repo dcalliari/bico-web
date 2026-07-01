@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, Manrope, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ui/theme-provider";
 import { ToastProvider } from "@/components/ui/toast";
+import { AuthProfileSync } from "@/components/features/auth/AuthProfileSync";
 
 const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta",
@@ -46,7 +47,10 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <ToastProvider>{children}</ToastProvider>
+          <ToastProvider>
+            <AuthProfileSync />
+            {children}
+          </ToastProvider>
         </ThemeProvider>
       </body>
     </html>

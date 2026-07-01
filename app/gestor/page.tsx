@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import { PendenteCard } from "@/components/features/gestor/PendenteCard";
@@ -17,45 +16,19 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast";
-import { useAuth } from "@/hooks/useAuth";
 import { useGestorPendentes } from "@/hooks/useGestorPendentes";
 import { bicoToForm, emptyBicoForm, useVagasGestao } from "@/hooks/useVagasGestao";
 import type { ListBicosDto } from "@/lib/api/client";
-import { LOGIN_PROFILE } from "@/lib/constants/auth";
 
 export default function GestorPage() {
-  const { isAuthenticated, isMounted, loginProfile } = useAuth();
   const { toast } = useToast();
-  const canManage = Boolean(
-    isMounted &&
-      isAuthenticated &&
-      loginProfile &&
-      (loginProfile === LOGIN_PROFILE.GESTOR || loginProfile === LOGIN_PROFILE.ADMIN)
-  );
-  const { candidaturas, loading, actionId, aprovar, rejeitar } = useGestorPendentes(canManage);
-  const { bicos, loading: loadingBicos, saving, hasUserId, create, update, toDatetimeLocalValue } =
-    useVagasGestao(canManage);
+  const { candidaturas, loading, actionId, aprovar, rejeitar } = useGestorPendentes(true);
+  const { bicos, loading: loadingBicos, saving, loadError, create, update, toDatetimeLocalValue } =
+    useVagasGestao(true);
   const [createOpen, setCreateOpen] = useState(false);
   const [editingBico, setEditingBico] = useState<ListBicosDto | null>(null);
 
   const createInitial = useMemo(() => emptyBicoForm(), []);
-
-  if (isMounted && !isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-[#0F172A] text-slate-800 dark:text-slate-200 pb-24">
-        <NavBar />
-        <main className="container mx-auto px-4 py-20 text-center">
-          <p className="text-lg font-bold text-slate-900 dark:text-white">Área do gestor</p>
-          <p className="text-sm text-slate-500 dark:text-gray-400 mt-2">
-            <Link href="/login" className="text-[#2563EB] hover:underline font-semibold">
-              Faça login
-            </Link>
-          </p>
-        </main>
-        <BottomNav />
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#0F172A] text-slate-800 dark:text-slate-200 pb-24">
@@ -133,9 +106,9 @@ export default function GestorPage() {
           <div className="mt-4 grid gap-3">
             {loadingBicos ? (
               <p className="text-sm text-slate-500 dark:text-gray-400">Carregando vagas...</p>
-            ) : !hasUserId ? (
+            ) : loadError ? (
               <div className="rounded-xl border border-slate-200 dark:border-slate-700/50 bg-white dark:bg-[#1E293B] p-6 text-sm text-slate-500 dark:text-gray-400">
-                Não foi possível identificar seu usuário para listar vagas publicadas.
+                Não foi possível carregar suas vagas publicadas. Tente novamente em instantes.
               </div>
             ) : bicos.length === 0 ? (
               <div className="rounded-xl border border-slate-200 dark:border-slate-700/50 bg-white dark:bg-[#1E293B] p-6 text-sm text-slate-500 dark:text-gray-400">

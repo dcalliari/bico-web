@@ -16,8 +16,16 @@ const GESTOR_ROLES: ReadonlySet<string> = new Set([
   BACKEND_ROLE.APROVADOR_N3,
 ]);
 
+/** Normaliza códigos vindos do JWT ou da API (ex.: `ROLE_ADMIN` → `ADMIN`). */
+export function normalizeBackendRoleCode(value: string): string {
+  const trimmed = value.trim();
+  const withoutPrefix = trimmed.startsWith("ROLE_") ? trimmed.slice(5) : trimmed;
+  return withoutPrefix.toUpperCase();
+}
+
 export function backendRoleToLoginProfile(role: string): LoginProfile {
-  if (role === BACKEND_ROLE.ADMIN) return LOGIN_PROFILE.ADMIN;
-  if (GESTOR_ROLES.has(role)) return LOGIN_PROFILE.GESTOR;
+  const normalized = normalizeBackendRoleCode(role);
+  if (normalized === BACKEND_ROLE.ADMIN) return LOGIN_PROFILE.ADMIN;
+  if (GESTOR_ROLES.has(normalized)) return LOGIN_PROFILE.GESTOR;
   return LOGIN_PROFILE.FREELANCER;
 }

@@ -2,18 +2,24 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { resolveLoginProfile } from "@/lib/auth/login-profile";
+import { getSafeRedirectPath } from "@/lib/auth/redirect";
 import { saveLoginProfile } from "@/lib/auth/session-profile";
-import { LOGIN_PROFILE_ROUTES } from "@/lib/constants/auth";
+import {
+  AUTH_REDIRECT_QUERY_PARAM,
+  canAccessRoute,
+  LOGIN_PROFILE_ROUTES,
+} from "@/lib/constants/auth";
 import { clearSession, isHttpError, login, saveSession } from "@/lib/api/client";
 import { AUTH_INPUT_CLASSNAME } from "@/lib/constants/forms";
 
 export function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { toast } = useToast();
 
   const [loginValue, setLoginValue] = useState("");
@@ -35,7 +41,17 @@ export function LoginForm() {
       const profile = await resolveLoginProfile();
       saveLoginProfile(profile);
       toast("Login realizado com sucesso.", "success");
-      router.push(LOGIN_PROFILE_ROUTES[profile]);
+
+      const rawRedirect = searchParams.get(AUTH_REDIRECT_QUERY_PARAM);
+      const safeRedirect = rawRedirect
+        ? getSafeRedirectPath(rawRedirect, "")
+        : "";
+      const destination =
+        safeRedirect && canAccessRoute(profile, safeRedirect)
+          ? safeRedirect
+          : LOGIN_PROFILE_ROUTES[profile];
+
+      router.push(destination);
     } catch (err) {
       if (isHttpError(err) && err.status === 0) {
         toast("Falha de conexão com o servidor. Verifique se o backend está online.", "error");

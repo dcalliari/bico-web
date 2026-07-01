@@ -1,6 +1,8 @@
 import { notifySessionChanged } from "@/lib/auth/session-events";
+import { clearAuthTokenCookie, syncAuthTokenCookie } from "@/lib/auth/auth-cookie";
 import { clearCachedUserProfile } from "@/lib/auth/current-user";
 import { clearLoginProfile } from "@/lib/auth/session-profile";
+import { AUTH_TOKEN_STORAGE_KEY } from "@/lib/constants/auth";
 import type { BackendEnumField } from "@/lib/mappers/backend-enum";
 import type { BicosFilter } from "@/types/job";
 
@@ -38,10 +40,12 @@ const API_PATHS = {
     AUTH_LOGIN: "/auth/login",
     AUTH_REGISTER: "/auth/register",
     BICOS_LIST: "/api/v1/bicos",
+    BICOS_MEUS: "/api/v1/bicos/usuario",
     BICOS_REGISTRAR: "/api/v1/bicos/registrar",
     bicosByUser: (userId: string) => `/api/v1/bicos/${userId}`,
     bicosAtualizar: (id: number) => `/api/v1/bicos/${id}/atualizar`,
     USER_ME: "/api/v1/user/me",
+    USER_ME_UPDATE: "/api/v1/user/me/update",
     USERS_LIST: "/api/v1/user",
     userById: (userId: string) => `/api/v1/user/${userId}`,
     CANDIDATURAS_USUARIO: "/api/v1/candidaturas/usuario",
@@ -51,7 +55,7 @@ const API_PATHS = {
     candidaturaRejeitar: (id: number) => `/api/v1/candidaturas/${id}/rejeitar`,
 } as const;
 
-const TOKEN_KEY = "bico:jwt-token";
+const TOKEN_KEY = AUTH_TOKEN_STORAGE_KEY;
 const DEFAULT_BASE_URL = "/api-backend";
 const REQUEST_TIMEOUT_MS = 12_000;
 
@@ -169,12 +173,14 @@ export function getToken(): string | null {
 export function setToken(token: string) {
     if (!canUseLocalStorage()) return;
     window.localStorage.setItem(TOKEN_KEY, token);
+    syncAuthTokenCookie(token);
     notifySessionChanged();
 }
 
 export function clearToken() {
     if (!canUseLocalStorage()) return;
     window.localStorage.removeItem(TOKEN_KEY);
+    clearAuthTokenCookie();
     notifySessionChanged();
 }
 
@@ -268,6 +274,20 @@ async function request<T>(path: string, options: ApiRequestOptions = {}): Promis
     return (await parseJsonOrText(res)) as T;
 }
 
+function normalizeMeResponse(data: UserMeDto | UserMeDto[]): UserMeDto {
+    if (Array.isArray(data)) {
+        const first = data[0];
+        if (!first) {
+            throw new HttpError({
+                message: "Usuário autenticado não encontrado",
+                status: 404,
+            });
+        }
+        return first;
+    }
+    return data;
+}
+
 export const apiClient = {
     request,
     get<T>(path: string, opts?: Omit<ApiRequestOptions, "method">) {
@@ -329,6 +349,21 @@ export const apiClient = {
         );
     },
 
+    listMeusBicos(params: ListBicosParams = {}, opts?: Omit<ApiRequestOptions, "method">) {
+        const page = params.page ?? 0;
+        const size = params.size ?? 50;
+
+        const searchParams = new URLSearchParams({
+            page: String(page),
+            size: String(size),
+        });
+
+        return this.get<ListBicosDto[]>(
+            `${API_PATHS.BICOS_MEUS}?${searchParams.toString()}`,
+            opts
+        );
+    },
+
     getUserById(userId: string) {
         return this.get<UserDto>(API_PATHS.userById(userId));
     },
@@ -344,11 +379,11 @@ export const apiClient = {
     },
 
     updateMe(body: UpdateUserDto) {
-        return this.patch<unknown>(API_PATHS.USER_ME, body);
+        return this.patch<unknown>(API_PATHS.USER_ME_UPDATE, body);
     },
 
     getMe(opts?: Omit<ApiRequestOptions, "method">) {
-        return this.get<UserMeDto>(API_PATHS.USER_ME, opts);
+        return this.get<UserMeDto | UserMeDto[]>(API_PATHS.USER_ME, opts).then(normalizeMeResponse);
     },
 
     candidatar(jobId: number) {
@@ -423,6 +458,10 @@ export function listBicos(params?: ListBicosParams) {
 
 export function listBicosByUser(userId: string, params?: ListBicosParams) {
     return apiClient.listBicosByUser(userId, params);
+}
+
+export function listMeusBicos(params?: ListBicosParams) {
+    return apiClient.listMeusBicos(params);
 }
 
 export function getUserById(userId: string) {

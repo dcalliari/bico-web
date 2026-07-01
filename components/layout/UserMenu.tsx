@@ -3,14 +3,21 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { ChevronDown, LogOut, UserRound } from "lucide-react";
+import { ChevronDown, LayoutDashboard, LogOut, UserRound } from "lucide-react";
 
 import { useAuth } from "@/hooks/useAuth";
 import { clearSession } from "@/lib/api/client";
+import { ensureAuthCookiesSynced } from "@/lib/auth/auth-cookie";
+import {
+  APP_ROUTE,
+  canAccessGestorRoute,
+  GESTOR_AREA_MENU_LABEL,
+} from "@/lib/constants/auth";
 
 export function UserMenu() {
   const router = useRouter();
-  const { displayName, initials, profileLabel } = useAuth();
+  const { displayName, initials, profileLabel, loginProfile } = useAuth();
+  const showGestorArea = loginProfile != null && canAccessGestorRoute(loginProfile);
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -81,6 +88,22 @@ export function UserMenu() {
             <UserRound size={16} />
             Meu perfil
           </button>
+
+          {showGestorArea && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                ensureAuthCookiesSynced();
+                router.push(APP_ROUTE.GESTOR);
+              }}
+              className="w-full flex items-center gap-2 px-4 py-3 text-sm text-slate-700 dark:text-gray-200 hover:bg-slate-50 dark:hover:bg-[#0F172A] transition-colors"
+            >
+              <LayoutDashboard size={16} />
+              {GESTOR_AREA_MENU_LABEL}
+            </button>
+          )}
 
           <button
             type="button"
