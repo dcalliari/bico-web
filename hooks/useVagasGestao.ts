@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import { resolveCurrentUser } from "@/lib/auth/current-user";
 import {
   apiClient,
   registrarBico,
@@ -50,49 +49,31 @@ export function bicoToForm(bico: ListBicosDto, cidadeId = DEFAULT_JOB_CITY_ID): 
 }
 
 export function useVagasGestao(enabled: boolean) {
-  const [userId, setUserId] = useState<string | null>(null);
   const [bicos, setBicos] = useState<ListBicosDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    if (!enabled) {
-      setUserId(null);
-      return;
-    }
-
-    void resolveCurrentUser().then((user) => {
-      setUserId(user?.id ? user.id : null);
-    });
-  }, [enabled]);
+  const [loadError, setLoadError] = useState(false);
 
   const load = useCallback(async () => {
     if (!enabled) {
       setBicos([]);
       setLoading(false);
-      return;
-    }
-
-    if (!userId) {
-      setBicos([]);
-      setLoading(false);
+      setLoadError(false);
       return;
     }
 
     setLoading(true);
+    setLoadError(false);
     try {
-      const data = await apiClient.listBicosByUser(
-        userId,
-        { page: 0, size: 50 },
-        { silent: true }
-      );
+      const data = await apiClient.listMeusBicos({ page: 0, size: 50 }, { silent: true });
       setBicos(data);
     } catch {
       setBicos([]);
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
-  }, [enabled, userId]);
+  }, [enabled]);
 
   useEffect(() => {
     void load();
@@ -132,7 +113,7 @@ export function useVagasGestao(enabled: boolean) {
 
   return {
     bicos,
-    hasUserId: Boolean(userId),
+    loadError,
     loading,
     saving,
     reload: load,

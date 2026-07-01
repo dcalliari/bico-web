@@ -23,7 +23,7 @@ import type { ListBicosDto } from "@/lib/api/client";
 export default function GestorPage() {
   const { toast } = useToast();
   const { candidaturas, loading, actionId, aprovar, rejeitar } = useGestorPendentes(true);
-  const { bicos, loading: loadingBicos, saving, hasUserId, create, update, toDatetimeLocalValue } =
+  const { bicos, loading: loadingBicos, saving, loadError, create, update, toDatetimeLocalValue } =
     useVagasGestao(true);
   const [createOpen, setCreateOpen] = useState(false);
   const [editingBico, setEditingBico] = useState<ListBicosDto | null>(null);
@@ -106,9 +106,9 @@ export default function GestorPage() {
           <div className="mt-4 grid gap-3">
             {loadingBicos ? (
               <p className="text-sm text-slate-500 dark:text-gray-400">Carregando vagas...</p>
-            ) : !hasUserId ? (
+            ) : loadError ? (
               <div className="rounded-xl border border-slate-200 dark:border-slate-700/50 bg-white dark:bg-[#1E293B] p-6 text-sm text-slate-500 dark:text-gray-400">
-                Não foi possível identificar seu usuário para listar vagas publicadas.
+                Não foi possível carregar suas vagas publicadas. Tente novamente em instantes.
               </div>
             ) : bicos.length === 0 ? (
               <div className="rounded-xl border border-slate-200 dark:border-slate-700/50 bg-white dark:bg-[#1E293B] p-6 text-sm text-slate-500 dark:text-gray-400">
