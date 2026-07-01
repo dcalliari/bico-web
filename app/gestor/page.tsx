@@ -57,6 +57,30 @@ export default function GestorPage() {
     );
   }
 
+  if (
+    isMounted &&
+    isAuthenticated &&
+    loginProfile &&
+    loginProfile !== LOGIN_PROFILE.GESTOR &&
+    loginProfile !== LOGIN_PROFILE.ADMIN
+  ) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-[#0F172A] text-slate-800 dark:text-slate-200 pb-24">
+        <NavBar />
+        <main className="container mx-auto px-4 py-20 text-center">
+          <p className="text-lg font-bold text-slate-900 dark:text-white">Área do gestor</p>
+          <p className="text-sm text-slate-500 dark:text-gray-400 mt-2">
+            Sua conta não tem permissão de gestor.{" "}
+            <Link href="/" className="text-[#2563EB] hover:underline font-semibold">
+              Voltar ao início
+            </Link>
+          </p>
+        </main>
+        <BottomNav />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#0F172A] text-slate-800 dark:text-slate-200 pb-24">
       <NavBar />

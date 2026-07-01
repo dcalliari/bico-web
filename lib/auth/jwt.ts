@@ -1,8 +1,12 @@
 import { getToken } from "@/lib/api/client";
+import { normalizeBackendRoleCode } from "@/lib/constants/roles";
+import { backendEnumToCode, type BackendEnumObject } from "@/lib/mappers/backend-enum";
 
 export interface JwtPayload {
   sub?: string;
-  role?: string;
+  role?: string | BackendEnumObject;
+  roles?: string[];
+  authorities?: string[];
 }
 
 function decodeBase64Url(segment: string): string {
@@ -29,7 +33,38 @@ export function getJwtSubject(): string | null {
   return typeof sub === "string" ? sub : null;
 }
 
+function collectJwtRoleCandidates(payload: JwtPayload): string[] {
+  const candidates: string[] = [];
+
+  if (payload.role != null) {
+    if (typeof payload.role === "string") {
+      candidates.push(payload.role);
+    } else {
+      const code = backendEnumToCode(payload.role);
+      if (code) candidates.push(code);
+    }
+  }
+
+  if (Array.isArray(payload.roles)) {
+    candidates.push(...payload.roles.filter((item): item is string => typeof item === "string"));
+  }
+
+  if (Array.isArray(payload.authorities)) {
+    candidates.push(...payload.authorities.filter((item): item is string => typeof item === "string"));
+  }
+
+  return candidates;
+}
+
 export function getJwtRole(): string | null {
-  const role = decodeJwtPayload()?.role;
-  return typeof role === "string" ? role : null;
+  const payload = decodeJwtPayload();
+  if (!payload) return null;
+
+  for (const candidate of collectJwtRoleCandidates(payload)) {
+    if (candidate.length > 0) {
+      return normalizeBackendRoleCode(candidate);
+    }
+  }
+
+  return null;
 }
