@@ -53,6 +53,7 @@ const API_PATHS = {
     candidatar: (id: number) => `/api/v1/candidaturas/${id}/candidatar`,
     candidaturaAprovar: (id: number) => `/api/v1/candidaturas/${id}/aprovar`,
     candidaturaRejeitar: (id: number) => `/api/v1/candidaturas/${id}/rejeitar`,
+    candidaturaDevolver: (id: number) => `/api/v1/candidaturas/${id}/devolver`,
 } as const;
 
 const TOKEN_KEY = AUTH_TOKEN_STORAGE_KEY;
@@ -435,6 +436,14 @@ export const apiClient = {
         return this.post<unknown>(`${API_PATHS.candidaturaRejeitar(id)}?${query.toString()}`);
     },
 
+    devolverCandidatura(id: number, motive: string) {
+        const query = new URLSearchParams({ motive, motivo: motive });
+        return this.post<unknown>(`${API_PATHS.candidaturaDevolver(id)}?${query.toString()}`, {
+            motive,
+            motivo: motive,
+        });
+    },
+
     registrarBico(body: RegisterBicoDto) {
         return this.post<unknown>(API_PATHS.BICOS_REGISTRAR, body);
     },
@@ -494,6 +503,10 @@ export function aprovarCandidatura(id: number) {
 
 export function rejeitarCandidatura(id: number, motive: string) {
     return apiClient.rejeitarCandidatura(id, motive);
+}
+
+export function devolverCandidatura(id: number, motive: string) {
+    return apiClient.devolverCandidatura(id, motive);
 }
 
 export function registrarBico(body: RegisterBicoDto) {
