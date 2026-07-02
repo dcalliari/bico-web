@@ -34,15 +34,6 @@ variables:
     - ssh
     - solar-srv1
 
-check-approval:
-  stage: .pre
-  image: alpine:latest
-  script:
-    - echo "MR precisa de revisão antes do merge"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-  allow_failure: true
-
 # ── Templates ─────────────────────────────────────────────────────────────────
 .build:
   stage: build
@@ -151,8 +142,21 @@ deploy_homol:
       when: never
     - if: '$CI_COMMIT_BRANCH == "homol"'
 
-# ── Merge requests: roda lint + testes ────────────────────────────────────────
+# ── Merge requests: build + lint + testes (sem deploy) ────────────────────────
+# Build de validação: garante que a imagem compila (`next build`) sem publicar
+# no registry (nenhum push aqui — MR não gera artefato deployável).
+build_merge_request:
+  extends: .build
+  script:
+    - docker run --rm -v "${CI_PROJECT_DIR}:/w" -w /w alpine:latest sh -c 'rm -rf node_modules .next' || true
+    - docker compose -f docker-compose.build.yml build
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
 test_merge_request:
   extends: .test
+  needs:
+    - job: build_merge_request
+      optional: true
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
