@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   apiClient,
   aprovarCandidatura,
+  devolverCandidatura,
   rejeitarCandidatura,
   type CandidaturaPendenteDto,
 } from "@/lib/api/client";
@@ -65,5 +66,18 @@ export function useGestorPendentes(enabled: boolean) {
     }
   }
 
-  return { candidaturas, loading, actionId, reload: load, aprovar, rejeitar };
+  async function devolver(id: number, motive: string) {
+    setActionId(id);
+    try {
+      await devolverCandidatura(id, motive);
+      setCandidaturas((prev) => prev.filter((item) => item.id !== id));
+      return true;
+    } catch {
+      return false;
+    } finally {
+      setActionId(null);
+    }
+  }
+
+  return { candidaturas, loading, actionId, reload: load, aprovar, rejeitar, devolver };
 }
