@@ -22,7 +22,7 @@ import type { ListBicosDto } from "@/lib/api/client";
 
 export default function GestorPage() {
   const { toast } = useToast();
-  const { candidaturas, loading, actionId, aprovar, rejeitar } = useGestorPendentes(true);
+  const { candidaturas, loading, actionId, aprovar, rejeitar, devolver } = useGestorPendentes(true);
   const { bicos, loading: loadingBicos, saving, loadError, create, update, toDatetimeLocalValue } =
     useVagasGestao(true);
   const [createOpen, setCreateOpen] = useState(false);
@@ -63,6 +63,11 @@ export default function GestorPage() {
                 onRejeitar={async (id, motive) => {
                   const ok = await rejeitar(id, motive);
                   toast(ok ? "Candidatura rejeitada." : "Não foi possível rejeitar.", ok ? "success" : "error");
+                  return ok;
+                }}
+                onDevolver={async (id, motive) => {
+                  const ok = await devolver(id, motive);
+                  toast(ok ? "Candidatura devolvida." : "Não foi possível devolver.", ok ? "success" : "error");
                   return ok;
                 }}
               />
