@@ -31,12 +31,6 @@ export const CANDIDATURA_STATUS_CONFIG: Record<CandidaturaStatus, StatusConfigIt
   [CANDIDATURA_STATUS.PENDENTE]: {
     label: "EM ANÁLISE",
     icon: Clock,
-    colorClass: "text-slate-600 dark:text-gray-400",
-    bgClass: "bg-slate-100 dark:bg-slate-700/50",
-  },
-  [CANDIDATURA_STATUS.EM_ANDAMENTO]: {
-    label: "EM ANDAMENTO",
-    icon: Clock,
     colorClass: "text-[#2563EB] dark:text-[#3B82F6]",
     bgClass: "bg-blue-100 dark:bg-blue-500/20",
   },
@@ -86,8 +80,7 @@ export const CANDIDATURA_FILTER_TABS: ReadonlyArray<{
   value: CandidaturaFilter;
 }> = [
   { label: "Todas", value: CANDIDATURA_FILTER_ALL },
-  { label: "Em Andamento", value: CANDIDATURA_STATUS.EM_ANDAMENTO },
-  { label: "Aprovadas", value: CANDIDATURA_STATUS.APROVADO },
   { label: "Em Análise", value: CANDIDATURA_STATUS.PENDENTE },
+  { label: "Aprovadas", value: CANDIDATURA_STATUS.APROVADO },
   { label: "Reprovadas", value: CANDIDATURA_STATUS.REPROVADO },
 ];

@@ -2,8 +2,6 @@ export const CANDIDATURA_STATUS = {
   APROVADO: "aprovado",
   REPROVADO: "reprovado",
   PENDENTE: "pendente",
-  EM_ANDAMENTO: "em_andamento",
-  DEVOLVIDO: "devolvido",
 } as const;
 
 export type CandidaturaStatus =

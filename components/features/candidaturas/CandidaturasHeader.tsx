@@ -1,5 +1,4 @@
 interface CandidaturasHeaderProps {
-  inProgressCount: number;
   approvedCount: number;
   pendingCount: number;
   rejectedCount: number;
@@ -12,7 +11,6 @@ const STATS_STYLES = {
 } as const;
 
 export function CandidaturasHeader({
-  inProgressCount,
   approvedCount,
   pendingCount,
   rejectedCount,
@@ -30,9 +28,9 @@ export function CandidaturasHeader({
           <p className="text-slate-500 dark:text-gray-400 mt-2 text-base transition-colors">
             Você possui{" "}
             <strong className="text-slate-900 dark:text-white transition-colors">
-              {inProgressCount} bicos
+              {pendingCount} candidaturas
             </strong>{" "}
-            em andamento na região de Belém.
+            em análise na região de Belém.
           </p>
         </div>
 

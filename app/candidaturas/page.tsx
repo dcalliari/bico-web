@@ -37,7 +37,6 @@ export default function MinhasCandidaturas() {
       <NavBar />
 
       <CandidaturasHeader
-        inProgressCount={stats.inProgress}
         approvedCount={stats.approved}
         pendingCount={stats.pending}
         rejectedCount={stats.rejected}

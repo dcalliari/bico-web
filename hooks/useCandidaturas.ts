@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useAuth } from "@/hooks/useAuth";
-import { listarMinhasCandidaturas, reenviarCandidatura } from "@/lib/api/client";
-import { filterCandidaturasByTab } from "@/lib/mappers/candidatura-filter";
+import { listarMinhasCandidaturas } from "@/lib/api/client";
+import { mapFilterToBackendStatus } from "@/lib/mappers/candidatura-filter";
 import { mapCandidaturaDtoToUi } from "@/lib/mappers/candidatura-to-ui";
 import {
   CANDIDATURA_FILTER_ALL,
@@ -20,11 +20,30 @@ export function useCandidaturas() {
   const [loading, setLoading] = useState(true);
   const [reenviandoId, setReenviandoId] = useState<number | null>(null);
 
-  const loadCandidaturas = useCallback(async () => {
-    if (!isAuthenticated) {
-      setCandidaturas([]);
-      setLoading(false);
-      return;
+  useEffect(() => {
+    async function loadCandidaturas() {
+      if (!isAuthenticated) {
+        setCandidaturas([]);
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        const backendStatus = mapFilterToBackendStatus(activeFilter);
+        const dtos = await listarMinhasCandidaturas({
+          page: 0,
+          size: 50,
+          status: backendStatus,
+        });
+
+        setCandidaturas(dtos.map(mapCandidaturaDtoToUi));
+      } catch {
+        setCandidaturas([]);
+      } finally {
+        setLoading(false);
+      }
     }
 
     setLoading(true);
@@ -80,13 +99,8 @@ export function useCandidaturas() {
     const rejected = candidaturas.filter(
       (candidatura) => candidatura.status === CANDIDATURA_STATUS.REPROVADO
     ).length;
-    const inProgress = candidaturas.filter(
-      (candidatura) =>
-        candidatura.status === CANDIDATURA_STATUS.EM_ANDAMENTO ||
-        candidatura.status === CANDIDATURA_STATUS.PENDENTE
-    ).length;
 
-    return { approved, pending, rejected, inProgress };
+    return { approved, pending, rejected };
   }, [candidaturas]);
 
   return {

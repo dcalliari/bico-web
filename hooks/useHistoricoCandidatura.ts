@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import { isHttpError, listarHistoricoCandidatura } from "@/lib/api/client";
+import { isHttpError } from "@/lib/api/client";
 import { mapHistAprovacaoToUi } from "@/lib/mappers/hist-aprovacao-to-ui";
+import { fetchHistoricoCandidatura } from "@/services/candidaturas";
 import type { HistAprovacaoStep } from "@/types/candidaturas";
 
 interface HistoricoState {
@@ -35,7 +36,7 @@ export function useHistoricoCandidatura(candidaturaId: number | null, enabled: b
     setState({ ...INITIAL_STATE, loading: true });
 
     try {
-      const dtos = await listarHistoricoCandidatura(candidaturaId, { silent: true });
+      const dtos = await fetchHistoricoCandidatura(candidaturaId);
       setState({
         steps: mapHistAprovacaoToUi(dtos ?? []),
         loading: false,

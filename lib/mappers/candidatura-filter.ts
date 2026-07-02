@@ -10,6 +10,12 @@ export function filterCandidaturasByTab(
   filter: CandidaturaFilter
 ): Candidatura[] {
   switch (filter) {
+    case CANDIDATURA_STATUS.APROVADO:
+      return "APROVADO";
+    case CANDIDATURA_STATUS.REPROVADO:
+      return "REJEITADO";
+    case CANDIDATURA_STATUS.PENDENTE:
+      return "PENDENTE";
     case CANDIDATURA_FILTER_ALL:
       return candidaturas;
     case CANDIDATURA_STATUS.EM_ANDAMENTO:
