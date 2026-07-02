@@ -24,3 +24,24 @@ export interface Candidatura {
 export const CANDIDATURA_FILTER_ALL = "todas" as const;
 
 export type CandidaturaFilter = CandidaturaStatus | typeof CANDIDATURA_FILTER_ALL;
+
+export const HIST_APROVACAO_DECISAO = {
+  CRIADA: "criada",
+  APROVADA: "aprovada",
+  DEVOLVIDA: "devolvida",
+  REJEITADA: "rejeitada",
+  PENDENTE: "pendente",
+} as const;
+
+export type HistAprovacaoDecisao =
+  (typeof HIST_APROVACAO_DECISAO)[keyof typeof HIST_APROVACAO_DECISAO];
+
+export interface HistAprovacaoStep {
+  id: string;
+  decisao: HistAprovacaoDecisao;
+  autor: string;
+  nivel?: string;
+  dataLabel: string;
+  timestamp: number;
+  motivo?: string;
+}

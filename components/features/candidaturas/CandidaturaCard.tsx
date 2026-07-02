@@ -1,7 +1,8 @@
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { CandidaturaDetalheDialog } from "@/components/features/candidaturas/CandidaturaDetalheDialog";
 import { CANDIDATURA_STATUS_CONFIG } from "@/lib/constants/candidaturas";
 import { CANDIDATURA_STATUS, type Candidatura } from "@/types/candidaturas";
-import { ChevronRight, Clock, Loader2, MapPin, RotateCcw, Star } from "lucide-react";
+import { Clock, MapPin, Star } from "lucide-react";
 
 interface CandidaturaCardProps {
   candidatura: Candidatura;
@@ -93,28 +94,7 @@ export function CandidaturaCard({ candidatura, onReenviar, reenviandoId }: Candi
           <span className="text-[17px] font-extrabold text-[#F97316] tracking-tight tabular-nums">
             R$ {candidatura.valor.toFixed(2)}
           </span>
-          {isDevolvido && onReenviar ? (
-            <button
-              type="button"
-              onClick={() => void handleReenviar()}
-              disabled={isReenviando}
-              className="flex items-center gap-1.5 h-8 px-3.5 text-[12px] font-semibold bg-amber-500 hover:bg-amber-600 disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-lg shadow-sm shadow-amber-500/20 dark:shadow-amber-900/20 transition-all"
-            >
-              {isReenviando ? (
-                <Loader2 size={14} className="animate-spin" />
-              ) : (
-                <RotateCcw size={14} />
-              )}
-              Reenviar
-            </button>
-          ) : (
-            !isRejected && (
-              <button className="flex items-center gap-1 h-8 px-3.5 text-[12px] font-semibold bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg shadow-sm shadow-orange-500/20 dark:shadow-orange-900/20 group-hover:shadow-orange-500/30 transition-all">
-                Detalhes
-                <ChevronRight size={14} />
-              </button>
-            )
-          )}
+          <CandidaturaDetalheDialog candidatura={candidatura} />
         </div>
       </div>
     </div>

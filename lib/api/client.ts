@@ -53,8 +53,7 @@ const API_PATHS = {
     candidatar: (id: number) => `/api/v1/candidaturas/${id}/candidatar`,
     candidaturaAprovar: (id: number) => `/api/v1/candidaturas/${id}/aprovar`,
     candidaturaRejeitar: (id: number) => `/api/v1/candidaturas/${id}/rejeitar`,
-    candidaturaDevolver: (id: number) => `/api/v1/candidaturas/${id}/devolver`,
-    candidaturaReenviar: (id: number) => `/api/v1/candidaturas/${id}/reenviar`,
+    candidaturaHistorico: (id: number) => `/api/v1/candidaturas/${id}/historico`,
 } as const;
 
 const TOKEN_KEY = AUTH_TOKEN_STORAGE_KEY;
@@ -151,6 +150,20 @@ export interface ListCandidaturasParams {
     status?: BackendCandidaturaStatus;
     page?: number;
     size?: number;
+}
+
+/**
+ * Trilha de auditoria (HistAprovacao) de uma candidatura.
+ * Contrato assumido até o backend publicá-lo no OpenAPI; o mapper é tolerante
+ * a nomes alternativos de campos para reduzir retrabalho na integração.
+ */
+export interface HistAprovacaoDto {
+    id?: number;
+    nivel?: BackendEnumField;
+    decisao?: BackendEnumField;
+    autor?: string;
+    data?: string;
+    motivo?: string | null;
 }
 
 export interface BicoFormDto {
@@ -430,6 +443,10 @@ export const apiClient = {
         );
     },
 
+    listarHistoricoCandidatura(id: number, opts?: Omit<ApiRequestOptions, "method">) {
+        return this.get<HistAprovacaoDto[]>(API_PATHS.candidaturaHistorico(id), opts);
+    },
+
     aprovarCandidatura(id: number) {
         return this.post<unknown>(API_PATHS.candidaturaAprovar(id));
     },
@@ -502,6 +519,10 @@ export function listarMinhasCandidaturas(params?: ListCandidaturasParams) {
 
 export function listarCandidaturasPendentes(params?: ListCandidaturasPendentesParams) {
     return apiClient.listarCandidaturasPendentes(params);
+}
+
+export function listarHistoricoCandidatura(id: number, opts?: Omit<ApiRequestOptions, "method">) {
+    return apiClient.listarHistoricoCandidatura(id, opts);
 }
 
 export function aprovarCandidatura(id: number) {
