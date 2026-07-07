@@ -53,7 +53,10 @@ export function useHistoricoCandidatura(candidaturaId: number | null, enabled: b
   }, [candidaturaId, enabled]);
 
   useEffect(() => {
-    void load();
+    const doLoad = () => {
+      void load();
+    };
+    doLoad();
   }, [load]);
 
   return { ...state, reload: load };
