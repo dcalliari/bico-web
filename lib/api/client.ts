@@ -131,7 +131,6 @@ export interface CandidaturasDto {
     status: BackendEnumField;
     dataSolicitacao: string;
     bicos: string;
-    motivo?: string | null;
 }
 
 export interface CandidaturaPendenteDto {
@@ -537,14 +536,6 @@ export function rejeitarCandidatura(id: number, motivo: string) {
 
 export function devolverCandidatura(id: number, motivo: string) {
     return apiClient.devolverCandidatura(id, motivo);
-}
-
-export function reenviarCandidatura(id: number) {
-    return apiClient.reenviarCandidatura(id);
-}
-
-export function devolverCandidatura(id: number, motive: string) {
-    return apiClient.devolverCandidatura(id, motive);
 }
 
 export function reenviarCandidatura(id: number) {

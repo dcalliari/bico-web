@@ -20,7 +20,7 @@ export function CandidaturaCard({ candidatura, onReenviar, reenviando }: Candida
     <div
       className={`group bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-[#334155]/50 rounded-2xl p-5 shadow-sm hover:border-slate-300 dark:hover:border-[#475569] transition-all flex flex-col ${
         isRejected ? "opacity-70 hover:opacity-90" : ""
-      } ${isDevolvido ? "border-amber-200 dark:border-amber-500/30" : ""}`}
+      }`}
     >
       <div className="flex flex-col sm:flex-row sm:items-center gap-4">
         <Avatar className="h-12 w-12 shrink-0 border border-slate-200 dark:border-[#334155]">
@@ -63,19 +63,8 @@ export function CandidaturaCard({ candidatura, onReenviar, reenviando }: Candida
             )}
           </div>
 
-          {showMotivo && (
-            <div
-              className={`mt-3 p-3 rounded-xl border transition-colors ${
-                isDevolvido
-                  ? "bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30"
-                  : "bg-slate-50 dark:bg-[#0F172A] border-slate-200 dark:border-[#334155]/50"
-              }`}
-            >
-              {isDevolvido && (
-                <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-1">
-                  Motivo da devolução
-                </p>
-              )}
+          {isRejected && candidatura.motivo && (
+            <div className="mt-3 p-3 bg-slate-50 dark:bg-[#0F172A] rounded-xl border border-slate-200 dark:border-[#334155]/50 transition-colors">
               <p className="text-xs text-slate-600 dark:text-gray-400 leading-relaxed transition-colors">
                 &ldquo;{candidatura.motivo}&rdquo;
               </p>

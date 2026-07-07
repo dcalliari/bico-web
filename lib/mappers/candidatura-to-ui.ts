@@ -28,8 +28,6 @@ function mapBackendStatusToUi(status: CandidaturasDto["status"]) {
 }
 
 export function mapCandidaturaDtoToUi(dto: CandidaturasDto): Candidatura {
-  const motivo = dto.motivo?.trim() || undefined;
-
   return {
     id: dto.id,
     vaga: dto.bicos,
@@ -38,6 +36,5 @@ export function mapCandidaturaDtoToUi(dto: CandidaturasDto): Candidatura {
     valor: 0,
     data: formatBackendDate(dto.dataSolicitacao),
     status: mapBackendStatusToUi(dto.status),
-    motivo,
   };
 }

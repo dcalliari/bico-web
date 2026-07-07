@@ -8,7 +8,6 @@ import { CandidaturasFilters } from "@/components/features/candidaturas/Candidat
 import { CandidaturasHeader } from "@/components/features/candidaturas/CandidaturasHeader";
 import { useToast } from "@/components/ui/toast";
 import { useCandidaturas } from "@/hooks/useCandidaturas";
-import { CANDIDATURA_MESSAGES } from "@/lib/constants/candidaturas";
 
 export default function MinhasCandidaturas() {
   const { toast } = useToast();

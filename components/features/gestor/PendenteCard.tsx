@@ -4,16 +4,9 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import type { CandidaturaPendenteDto } from "@/lib/api/client";
 import { formatBackendEnum } from "@/lib/mappers/backend-enum";
+import { AUTH_INPUT_CLASSNAME } from "@/lib/constants/forms";
 
 type MotivoAction = "rejeitar" | "devolver";
 
@@ -49,15 +42,6 @@ export function PendenteCard({ item, actionId, onAprovar, onRejeitar, onDevolver
     if (ok) {
       setMotivoAction(null);
       setMotivo("");
-    }
-  }
-
-  async function handleDevolver() {
-    if (!motive.trim()) return;
-    const ok = await onDevolver(item.id, motive.trim());
-    if (ok) {
-      setShowReturn(false);
-      setMotive("");
     }
   }
 
