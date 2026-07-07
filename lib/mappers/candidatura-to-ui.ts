@@ -12,6 +12,8 @@ function mapBackendStatusToUi(status: CandidaturasDto["status"]) {
       return CANDIDATURA_STATUS.APROVADO;
     case "REJEITADO":
       return CANDIDATURA_STATUS.REPROVADO;
+    case "DEVOLVIDO":
+      return CANDIDATURA_STATUS.DEVOLVIDO;
     case "PENDENTE":
     case "AGUARDANDO_N2":
     case "AGUARDANDO_N3":

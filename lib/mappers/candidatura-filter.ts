@@ -16,6 +16,8 @@ export function filterCandidaturasByTab(
       return "REJEITADO";
     case CANDIDATURA_STATUS.PENDENTE:
       return "PENDENTE";
+    case CANDIDATURA_STATUS.DEVOLVIDO:
+      return "DEVOLVIDO";
     case CANDIDATURA_FILTER_ALL:
       return candidaturas;
     case CANDIDATURA_STATUS.EM_ANDAMENTO:

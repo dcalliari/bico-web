@@ -35,7 +35,7 @@ export const CANDIDATURA_STATUS_CONFIG: Record<CandidaturaStatus, StatusConfigIt
     bgClass: "bg-blue-100 dark:bg-blue-500/20",
   },
   [CANDIDATURA_STATUS.DEVOLVIDO]: {
-    label: "DEVOLVIDA",
+    label: "DEVOLVIDO",
     icon: RotateCcw,
     colorClass: "text-amber-600 dark:text-amber-500",
     bgClass: "bg-amber-100 dark:bg-amber-500/20",
@@ -83,4 +83,5 @@ export const CANDIDATURA_FILTER_TABS: ReadonlyArray<{
   { label: "Em Análise", value: CANDIDATURA_STATUS.PENDENTE },
   { label: "Aprovadas", value: CANDIDATURA_STATUS.APROVADO },
   { label: "Reprovadas", value: CANDIDATURA_STATUS.REPROVADO },
+  { label: "Devolvidas", value: CANDIDATURA_STATUS.DEVOLVIDO },
 ];
