@@ -1,13 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { canAccessGestorFromSession } from "@/lib/auth/gestor-access";
+import {
+  canAccessGestorFromSession,
+  getLoginProfileFromToken,
+} from "@/lib/auth/gestor-access";
 import {
   APP_ROUTE,
   AUTH_PROFILE_COOKIE_NAME,
   AUTH_REDIRECT_QUERY_PARAM,
   AUTH_TOKEN_COOKIE_NAME,
+  LOGIN_PROFILE,
   parseLoginProfile,
 } from "@/lib/constants/auth";
+
+const CANDIDATURAS_ROUTE = "/candidaturas";
 
 function getTokenFromRequest(request: NextRequest): string | null {
   const raw = request.cookies.get(AUTH_TOKEN_COOKIE_NAME)?.value;
@@ -21,8 +27,18 @@ function getTokenFromRequest(request: NextRequest): string | null {
 }
 
 export function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
   const token = getTokenFromRequest(request);
   const profile = parseLoginProfile(request.cookies.get(AUTH_PROFILE_COOKIE_NAME)?.value);
+
+  // Aprovadores não têm tela de candidaturas; a área deles é o painel do gestor.
+  if (pathname === CANDIDATURAS_ROUTE || pathname.startsWith(`${CANDIDATURAS_ROUTE}/`)) {
+    const sessionProfile = (token ? getLoginProfileFromToken(token) : null) ?? profile;
+    if (sessionProfile === LOGIN_PROFILE.GESTOR) {
+      return NextResponse.redirect(new URL(APP_ROUTE.GESTOR, request.url));
+    }
+    return NextResponse.next();
+  }
 
   if (!token) {
     const loginUrl = new URL(APP_ROUTE.LOGIN, request.url);
@@ -38,5 +54,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/gestor", "/gestor/:path*"],
+  matcher: ["/gestor", "/gestor/:path*", "/candidaturas", "/candidaturas/:path*"],
 };
