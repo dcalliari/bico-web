@@ -54,6 +54,7 @@ const API_PATHS = {
     candidaturaAprovar: (id: number) => `/api/v1/candidaturas/${id}/aprovar`,
     candidaturaRejeitar: (id: number) => `/api/v1/candidaturas/${id}/rejeitar`,
     candidaturaDevolver: (id: number) => `/api/v1/candidaturas/${id}/devolver`,
+    candidaturaReenviar: (id: number) => `/api/v1/candidaturas/${id}/reenviar`,
 } as const;
 
 const TOKEN_KEY = AUTH_TOKEN_STORAGE_KEY;
@@ -121,13 +122,15 @@ export type BackendCandidaturaStatus =
     | "AGUARDANDO_N2"
     | "AGUARDANDO_N3"
     | "APROVADO"
-    | "REJEITADO";
+    | "REJEITADO"
+    | "DEVOLVIDO";
 
 export interface CandidaturasDto {
     id: number;
     status: BackendEnumField;
     dataSolicitacao: string;
     bicos: string;
+    motivo?: string | null;
 }
 
 export interface CandidaturaPendenteDto {
@@ -444,6 +447,10 @@ export const apiClient = {
         });
     },
 
+    reenviarCandidatura(id: number) {
+        return this.post<unknown>(API_PATHS.candidaturaReenviar(id));
+    },
+
     registrarBico(body: RegisterBicoDto) {
         return this.post<unknown>(API_PATHS.BICOS_REGISTRAR, body);
     },
@@ -507,6 +514,10 @@ export function rejeitarCandidatura(id: number, motive: string) {
 
 export function devolverCandidatura(id: number, motive: string) {
     return apiClient.devolverCandidatura(id, motive);
+}
+
+export function reenviarCandidatura(id: number) {
+    return apiClient.reenviarCandidatura(id);
 }
 
 export function registrarBico(body: RegisterBicoDto) {

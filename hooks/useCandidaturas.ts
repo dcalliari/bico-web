@@ -3,11 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useAuth } from "@/hooks/useAuth";
-import { listarMinhasCandidaturas } from "@/lib/api/client";
-import {
-  mapFilterToBackendStatus,
-  shouldFilterEmAndamentoClientSide,
-} from "@/lib/mappers/candidatura-filter";
+import { listarMinhasCandidaturas, reenviarCandidatura } from "@/lib/api/client";
+import { filterCandidaturasByTab } from "@/lib/mappers/candidatura-filter";
 import { mapCandidaturaDtoToUi } from "@/lib/mappers/candidatura-to-ui";
 import {
   CANDIDATURA_FILTER_ALL,
@@ -21,44 +18,57 @@ export function useCandidaturas() {
   const [activeFilter, setActiveFilter] = useState<CandidaturaFilter>(CANDIDATURA_FILTER_ALL);
   const [candidaturas, setCandidaturas] = useState<Candidatura[]>([]);
   const [loading, setLoading] = useState(true);
+  const [reenviandoId, setReenviandoId] = useState<number | null>(null);
 
-  useEffect(() => {
-    async function loadCandidaturas() {
-      if (!isAuthenticated) {
-        setCandidaturas([]);
-        setLoading(false);
-        return;
-      }
-
-      setLoading(true);
-
-      try {
-        const backendStatus = mapFilterToBackendStatus(activeFilter);
-        const dtos = await listarMinhasCandidaturas({
-          page: 0,
-          size: 50,
-          status: backendStatus,
-        });
-        let mapped = dtos.map(mapCandidaturaDtoToUi);
-
-        if (shouldFilterEmAndamentoClientSide(activeFilter)) {
-          mapped = mapped.filter(
-            (candidatura) => candidatura.status === CANDIDATURA_STATUS.EM_ANDAMENTO
-          );
-        }
-
-        setCandidaturas(mapped);
-      } catch {
-        setCandidaturas([]);
-      } finally {
-        setLoading(false);
-      }
+  const loadCandidaturas = useCallback(async () => {
+    if (!isAuthenticated) {
+      setCandidaturas([]);
+      setLoading(false);
+      return;
     }
 
-    void loadCandidaturas();
-  }, [activeFilter, isAuthenticated]);
+    setLoading(true);
 
-  const filteredCandidaturas = candidaturas;
+    try {
+      const dtos = await listarMinhasCandidaturas({
+        page: 0,
+        size: 50,
+      });
+      setCandidaturas(dtos.map(mapCandidaturaDtoToUi));
+    } catch {
+      setCandidaturas([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    void loadCandidaturas();
+  }, [loadCandidaturas]);
+
+  const reenviar = useCallback(async (id: number) => {
+    setReenviandoId(id);
+    try {
+      await reenviarCandidatura(id);
+      setCandidaturas((prev) =>
+        prev.map((candidatura) =>
+          candidatura.id === id
+            ? { ...candidatura, status: CANDIDATURA_STATUS.PENDENTE, motivo: undefined }
+            : candidatura
+        )
+      );
+      return true;
+    } catch {
+      return false;
+    } finally {
+      setReenviandoId(null);
+    }
+  }, []);
+
+  const filteredCandidaturas = useMemo(
+    () => filterCandidaturasByTab(candidaturas, activeFilter),
+    [candidaturas, activeFilter]
+  );
 
   const stats = useMemo(() => {
     const approved = candidaturas.filter(
@@ -86,5 +96,7 @@ export function useCandidaturas() {
     stats,
     loading,
     isAuthenticated,
+    reenviar,
+    reenviandoId,
   };
 }
