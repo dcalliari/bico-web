@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileText, Home, Search, User, Headset } from "lucide-react";
+import { FileText, Home, LayoutDashboard, Search, User, Headset } from "lucide-react";
+
+import { useAuth } from "@/hooks/useAuth";
+import { APP_ROUTE, canAccessGestorRoute, GESTOR_AREA_MENU_LABEL } from "@/lib/constants/auth";
 
 const navItems = [
   { id: "inicio", icon: Home, label: "Inicio", href: "/" },
@@ -11,15 +14,27 @@ const navItems = [
   { id: "perfil", icon: User, label: "Perfil", href: "/perfil" },
 ];
 
+// Aprovadores e admin não têm tela de candidaturas: o item vira a área do gestor.
+const gestorItem = {
+  id: "gestor",
+  icon: LayoutDashboard,
+  label: GESTOR_AREA_MENU_LABEL,
+  href: APP_ROUTE.GESTOR,
+};
+
 export function BottomNav() {
   const pathname = usePathname();
+  const { loginProfile } = useAuth();
+  const isGestor = loginProfile != null && canAccessGestorRoute(loginProfile);
+  const items = navItems.map((item) => (item.id === "vagas" && isGestor ? gestorItem : item));
 
   return (
     <>
       <nav className="fixed bottom-0 left-0 right-0 z-50 flex md:hidden items-center justify-around px-4 py-2 border-t border-slate-200 dark:border-slate-800/50 bg-white/80 dark:bg-[#0F172A]/80 backdrop-blur-md transition-colors duration-300">
-        {navItems.map(({ id, icon: Icon, label, href }) => {
+        {items.map(({ id, icon: Icon, label, href }) => {
           const isActive =
             (pathname === "/candidaturas" && id === "vagas") ||
+            (pathname === APP_ROUTE.GESTOR && id === "gestor") ||
             (pathname === "/" && id === "inicio") ||
             (pathname === "/perfil" && id === "perfil");
 

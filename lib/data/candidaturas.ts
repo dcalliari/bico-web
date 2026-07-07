@@ -8,7 +8,7 @@ export const CANDIDATURAS_DATA: Candidatura[] = [
     bairro: "Nazaré, Belém",
     valor: 200,
     data: "Hoje, 20h",
-    status: CANDIDATURA_STATUS.EM_ANDAMENTO,
+    status: CANDIDATURA_STATUS.PENDENTE,
     avaliacao: 4.9,
   },
   {

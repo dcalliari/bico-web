@@ -4,10 +4,16 @@ import { ModeToggle } from "@/components/mode-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
-import { Bell, FileText, Mail, Search, Map as MapIcon, Menu } from "lucide-react";
+import { Bell, FileText, LayoutDashboard, Mail, Search, Menu } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { UserMenu } from "@/components/layout/UserMenu";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
+import { ensureAuthCookiesSynced } from "@/lib/auth/auth-cookie";
+import {
+  APP_ROUTE,
+  canAccessGestorRoute,
+  GESTOR_AREA_MENU_LABEL,
+} from "@/lib/constants/auth";
 
 interface NavBarProps {
   searchQuery?: string;
@@ -15,8 +21,16 @@ interface NavBarProps {
 }
 
 export function NavBar({ searchQuery = "", onSearchChange }: NavBarProps) {
-  const { isAuthenticated, isMounted } = useAuth();
+  const { isAuthenticated, isMounted, loginProfile } = useAuth();
   const showSearch = Boolean(onSearchChange);
+
+  // Aprovadores e admin não têm tela de candidaturas: o link vira o acesso
+  // à área do gestor (antes escondido no menu do usuário).
+  const isGestor = loginProfile != null && canAccessGestorRoute(loginProfile);
+  const painelHref = isGestor ? APP_ROUTE.GESTOR : "/candidaturas";
+  const painelLabel = isGestor ? GESTOR_AREA_MENU_LABEL : "Candidaturas";
+  const PainelIcon = isGestor ? LayoutDashboard : FileText;
+  const handlePainelClick = isGestor ? ensureAuthCookiesSynced : undefined;
 
   return (
     <nav className="p-4 sticky top-0 z-50 border-b border-slate-200 dark:border-slate-800/50 bg-white/80 dark:bg-[#0F172A]/80 backdrop-blur-md transition-colors duration-300">
@@ -47,11 +61,12 @@ export function NavBar({ searchQuery = "", onSearchChange }: NavBarProps) {
           {/* Actions */}
           <div className="ml-auto flex items-center gap-2">
             <Link
-              href="/candidaturas"
+              href={painelHref}
+              onClick={handlePainelClick}
               className="hidden min-[780px]:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-slate-500 dark:text-gray-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1E293B] transition-colors duration-200 shrink-0"
             >
-              <FileText size={16} />
-              Candidaturas
+              <PainelIcon size={16} />
+              {painelLabel}
             </Link>
 
             <div className="hidden min-[780px]:flex items-center gap-2 text-slate-500 dark:text-gray-400 shrink-0">
@@ -104,11 +119,12 @@ export function NavBar({ searchQuery = "", onSearchChange }: NavBarProps) {
                 {/* Mobile Links */}
                 <div className="flex flex-col gap-4 mt-4">
                   <Link
-                    href="/candidaturas"
+                    href={painelHref}
+                    onClick={handlePainelClick}
                     className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#1E293B] transition-colors"
                   >
-                    <FileText size={18} />
-                    Candidaturas
+                    <PainelIcon size={18} />
+                    {painelLabel}
                   </Link>
                   
                   <Link

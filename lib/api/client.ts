@@ -55,6 +55,7 @@ const API_PATHS = {
     candidaturaRejeitar: (id: number) => `/api/v1/candidaturas/${id}/rejeitar`,
     candidaturaDevolver: (id: number) => `/api/v1/candidaturas/${id}/devolver`,
     candidaturaReenviar: (id: number) => `/api/v1/candidaturas/${id}/reenviar`,
+    candidaturaHistorico: (id: number) => `/api/v1/candidaturas/${id}/historico`,
 } as const;
 
 const TOKEN_KEY = AUTH_TOKEN_STORAGE_KEY;
@@ -130,14 +131,13 @@ export interface CandidaturasDto {
     status: BackendEnumField;
     dataSolicitacao: string;
     bicos: string;
-    motivo?: string | null;
 }
 
 export interface CandidaturaPendenteDto {
     id: number;
     status: BackendEnumField;
     user: string;
-    bico: string;
+    bicos: string;
     bicoTipo: string;
     bicoValor: number;
 }
@@ -151,6 +151,21 @@ export interface ListCandidaturasParams {
     status?: BackendCandidaturaStatus;
     page?: number;
     size?: number;
+}
+
+/**
+ * Trilha de auditoria (HistAprovacao) de uma candidatura.
+ * O backend envia `{id, decisao, motivo, dataAprovacao}`; os demais campos
+ * são opcionais para tolerar mocks e evoluções do contrato.
+ */
+export interface HistAprovacaoDto {
+    id?: number;
+    nivel?: BackendEnumField;
+    decisao?: BackendEnumField;
+    autor?: string;
+    data?: string;
+    dataAprovacao?: string;
+    motivo?: string | null;
 }
 
 export interface BicoFormDto {
@@ -430,21 +445,24 @@ export const apiClient = {
         );
     },
 
+    listarHistoricoCandidatura(id: number, opts?: Omit<ApiRequestOptions, "method">) {
+        return this.get<HistAprovacaoDto[]>(API_PATHS.candidaturaHistorico(id), opts);
+    },
+
     aprovarCandidatura(id: number) {
         return this.post<unknown>(API_PATHS.candidaturaAprovar(id));
     },
 
-    rejeitarCandidatura(id: number, motive: string) {
-        const query = new URLSearchParams({ motive });
+    // O backend faz binding de RejectMotiveDto por parâmetro de requisição
+    // (sem @RequestBody), então o motivo vai na query string como `motivo`.
+    rejeitarCandidatura(id: number, motivo: string) {
+        const query = new URLSearchParams({ motivo });
         return this.post<unknown>(`${API_PATHS.candidaturaRejeitar(id)}?${query.toString()}`);
     },
 
-    devolverCandidatura(id: number, motive: string) {
-        const query = new URLSearchParams({ motive, motivo: motive });
-        return this.post<unknown>(`${API_PATHS.candidaturaDevolver(id)}?${query.toString()}`, {
-            motive,
-            motivo: motive,
-        });
+    devolverCandidatura(id: number, motivo: string) {
+        const query = new URLSearchParams({ motivo });
+        return this.post<unknown>(`${API_PATHS.candidaturaDevolver(id)}?${query.toString()}`);
     },
 
     reenviarCandidatura(id: number) {
@@ -504,16 +522,20 @@ export function listarCandidaturasPendentes(params?: ListCandidaturasPendentesPa
     return apiClient.listarCandidaturasPendentes(params);
 }
 
+export function listarHistoricoCandidatura(id: number, opts?: Omit<ApiRequestOptions, "method">) {
+    return apiClient.listarHistoricoCandidatura(id, opts);
+}
+
 export function aprovarCandidatura(id: number) {
     return apiClient.aprovarCandidatura(id);
 }
 
-export function rejeitarCandidatura(id: number, motive: string) {
-    return apiClient.rejeitarCandidatura(id, motive);
+export function rejeitarCandidatura(id: number, motivo: string) {
+    return apiClient.rejeitarCandidatura(id, motivo);
 }
 
-export function devolverCandidatura(id: number, motive: string) {
-    return apiClient.devolverCandidatura(id, motive);
+export function devolverCandidatura(id: number, motivo: string) {
+    return apiClient.devolverCandidatura(id, motivo);
 }
 
 export function reenviarCandidatura(id: number) {

@@ -53,10 +53,10 @@ export function useGestorPendentes(enabled: boolean) {
     }
   }
 
-  async function rejeitar(id: number, motive: string) {
+  async function rejeitar(id: number, motivo: string) {
     setActionId(id);
     try {
-      await rejeitarCandidatura(id, motive);
+      await rejeitarCandidatura(id, motivo);
       setCandidaturas((prev) => prev.filter((item) => item.id !== id));
       return true;
     } catch {
@@ -66,10 +66,10 @@ export function useGestorPendentes(enabled: boolean) {
     }
   }
 
-  async function devolver(id: number, motive: string) {
+  async function devolver(id: number, motivo: string) {
     setActionId(id);
     try {
-      await devolverCandidatura(id, motive);
+      await devolverCandidatura(id, motivo);
       setCandidaturas((prev) => prev.filter((item) => item.id !== id));
       return true;
     } catch {

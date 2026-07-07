@@ -1,32 +1,26 @@
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { CandidaturaDetalheDialog } from "@/components/features/candidaturas/CandidaturaDetalheDialog";
 import { CANDIDATURA_STATUS_CONFIG } from "@/lib/constants/candidaturas";
 import { CANDIDATURA_STATUS, type Candidatura } from "@/types/candidaturas";
-import { ChevronRight, Clock, Loader2, MapPin, RotateCcw, Star } from "lucide-react";
+import { Clock, MapPin, RotateCcw, Star } from "lucide-react";
 
 interface CandidaturaCardProps {
   candidatura: Candidatura;
-  onReenviar?: (id: number) => Promise<boolean>;
-  reenviandoId?: number | null;
+  onReenviar: (id: number) => Promise<boolean>;
+  reenviando: boolean;
 }
 
-export function CandidaturaCard({ candidatura, onReenviar, reenviandoId }: CandidaturaCardProps) {
+export function CandidaturaCard({ candidatura, onReenviar, reenviando }: CandidaturaCardProps) {
   const statusConfig = CANDIDATURA_STATUS_CONFIG[candidatura.status];
   const StatusIcon = statusConfig.icon;
   const isRejected = candidatura.status === CANDIDATURA_STATUS.REPROVADO;
-  const isDevolvido = candidatura.status === CANDIDATURA_STATUS.DEVOLVIDO;
-  const isReenviando = reenviandoId === candidatura.id;
-  const showMotivo = (isRejected || isDevolvido) && candidatura.motivo;
-
-  async function handleReenviar() {
-    if (!onReenviar || isReenviando) return;
-    await onReenviar(candidatura.id);
-  }
+  const isDevolvida = candidatura.status === CANDIDATURA_STATUS.DEVOLVIDO;
 
   return (
     <div
       className={`group bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-[#334155]/50 rounded-2xl p-5 shadow-sm hover:border-slate-300 dark:hover:border-[#475569] transition-all flex flex-col ${
         isRejected ? "opacity-70 hover:opacity-90" : ""
-      } ${isDevolvido ? "border-amber-200 dark:border-amber-500/30" : ""}`}
+      }`}
     >
       <div className="flex flex-col sm:flex-row sm:items-center gap-4">
         <Avatar className="h-12 w-12 shrink-0 border border-slate-200 dark:border-[#334155]">
@@ -69,19 +63,8 @@ export function CandidaturaCard({ candidatura, onReenviar, reenviandoId }: Candi
             )}
           </div>
 
-          {showMotivo && (
-            <div
-              className={`mt-3 p-3 rounded-xl border transition-colors ${
-                isDevolvido
-                  ? "bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30"
-                  : "bg-slate-50 dark:bg-[#0F172A] border-slate-200 dark:border-[#334155]/50"
-              }`}
-            >
-              {isDevolvido && (
-                <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-1">
-                  Motivo da devolução
-                </p>
-              )}
+          {isRejected && candidatura.motivo && (
+            <div className="mt-3 p-3 bg-slate-50 dark:bg-[#0F172A] rounded-xl border border-slate-200 dark:border-[#334155]/50 transition-colors">
               <p className="text-xs text-slate-600 dark:text-gray-400 leading-relaxed transition-colors">
                 &ldquo;{candidatura.motivo}&rdquo;
               </p>
@@ -93,28 +76,18 @@ export function CandidaturaCard({ candidatura, onReenviar, reenviandoId }: Candi
           <span className="text-[17px] font-extrabold text-[#F97316] tracking-tight tabular-nums">
             R$ {candidatura.valor.toFixed(2)}
           </span>
-          {isDevolvido && onReenviar ? (
+          {isDevolvida && (
             <button
               type="button"
-              onClick={() => void handleReenviar()}
-              disabled={isReenviando}
-              className="flex items-center gap-1.5 h-8 px-3.5 text-[12px] font-semibold bg-amber-500 hover:bg-amber-600 disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-lg shadow-sm shadow-amber-500/20 dark:shadow-amber-900/20 transition-all"
+              disabled={reenviando}
+              onClick={() => void onReenviar(candidatura.id)}
+              className="flex items-center gap-1 h-8 px-3.5 text-[12px] font-semibold bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-white rounded-lg shadow-sm shadow-amber-500/20 transition-all"
             >
-              {isReenviando ? (
-                <Loader2 size={14} className="animate-spin" />
-              ) : (
-                <RotateCcw size={14} />
-              )}
-              Reenviar
+              <RotateCcw size={14} />
+              {reenviando ? "Reenviando..." : "Reenviar"}
             </button>
-          ) : (
-            !isRejected && (
-              <button className="flex items-center gap-1 h-8 px-3.5 text-[12px] font-semibold bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg shadow-sm shadow-orange-500/20 dark:shadow-orange-900/20 group-hover:shadow-orange-500/30 transition-all">
-                Detalhes
-                <ChevronRight size={14} />
-              </button>
-            )
           )}
+          <CandidaturaDetalheDialog candidatura={candidatura} />
         </div>
       </div>
     </div>
