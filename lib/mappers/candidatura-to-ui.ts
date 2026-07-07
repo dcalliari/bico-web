@@ -17,6 +17,8 @@ function mapBackendStatusToUi(status: CandidaturasDto["status"]) {
     case "AGUARDANDO_N2":
     case "AGUARDANDO_N3":
       return CANDIDATURA_STATUS.EM_ANDAMENTO;
+    case "DEVOLVIDO":
+      return CANDIDATURA_STATUS.DEVOLVIDO;
     default:
       return CANDIDATURA_STATUS.PENDENTE;
   }
@@ -29,6 +31,8 @@ function formatBackendDate(dateTime: string): string {
 }
 
 export function mapCandidaturaDtoToUi(dto: CandidaturasDto): Candidatura {
+  const motivo = dto.motivo?.trim() || undefined;
+
   return {
     id: dto.id,
     vaga: dto.bicos,
@@ -37,5 +41,6 @@ export function mapCandidaturaDtoToUi(dto: CandidaturasDto): Candidatura {
     valor: 0,
     data: formatBackendDate(dto.dataSolicitacao),
     status: mapBackendStatusToUi(dto.status),
+    motivo,
   };
 }

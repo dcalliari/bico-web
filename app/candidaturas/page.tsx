@@ -6,11 +6,31 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { CandidaturaCard } from "@/components/features/candidaturas/CandidaturaCard";
 import { CandidaturasFilters } from "@/components/features/candidaturas/CandidaturasFilters";
 import { CandidaturasHeader } from "@/components/features/candidaturas/CandidaturasHeader";
+import { useToast } from "@/components/ui/toast";
 import { useCandidaturas } from "@/hooks/useCandidaturas";
+import { CANDIDATURA_MESSAGES } from "@/lib/constants/candidaturas";
 
 export default function MinhasCandidaturas() {
-  const { activeFilter, setActiveFilter, filteredCandidaturas, stats, loading, isAuthenticated } =
-    useCandidaturas();
+  const { toast } = useToast();
+  const {
+    activeFilter,
+    setActiveFilter,
+    filteredCandidaturas,
+    stats,
+    loading,
+    isAuthenticated,
+    reenviar,
+    reenviandoId,
+  } = useCandidaturas();
+
+  async function handleReenviar(id: number) {
+    const ok = await reenviar(id);
+    toast(
+      ok ? CANDIDATURA_MESSAGES.REENVIAR_SUCCESS : CANDIDATURA_MESSAGES.REENVIAR_ERROR,
+      ok ? "success" : "error"
+    );
+    return ok;
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#0F172A] text-slate-800 dark:text-slate-200 font-sans transition-colors duration-300 pb-24">
@@ -37,7 +57,12 @@ export default function MinhasCandidaturas() {
             <p className="text-sm text-slate-500 dark:text-gray-400">Carregando candidaturas...</p>
           ) : (
             filteredCandidaturas.map((candidatura) => (
-              <CandidaturaCard key={candidatura.id} candidatura={candidatura} />
+              <CandidaturaCard
+                key={candidatura.id}
+                candidatura={candidatura}
+                onReenviar={handleReenviar}
+                reenviandoId={reenviandoId}
+              />
             ))
           )}
         </div>

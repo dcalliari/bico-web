@@ -1,4 +1,4 @@
-import { CheckCircle2, Clock, XCircle, type LucideIcon } from "lucide-react";
+import { CheckCircle2, Clock, RotateCcw, XCircle, type LucideIcon } from "lucide-react";
 import {
   CANDIDATURA_FILTER_ALL,
   CANDIDATURA_STATUS,
@@ -38,7 +38,18 @@ export const CANDIDATURA_STATUS_CONFIG: Record<CandidaturaStatus, StatusConfigIt
     colorClass: "text-[#2563EB] dark:text-[#3B82F6]",
     bgClass: "bg-blue-100 dark:bg-blue-500/20",
   },
+  [CANDIDATURA_STATUS.DEVOLVIDO]: {
+    label: "DEVOLVIDA",
+    icon: RotateCcw,
+    colorClass: "text-amber-600 dark:text-amber-500",
+    bgClass: "bg-amber-100 dark:bg-amber-500/20",
+  },
 };
+
+export const CANDIDATURA_MESSAGES = {
+  REENVIAR_SUCCESS: "Candidatura reenviada com sucesso!",
+  REENVIAR_ERROR: "Não foi possível reenviar a candidatura.",
+} as const;
 
 export const CANDIDATURA_FILTER_TABS: ReadonlyArray<{
   label: string;
