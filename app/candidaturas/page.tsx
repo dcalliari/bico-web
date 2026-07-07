@@ -23,15 +23,6 @@ export default function MinhasCandidaturas() {
     reenviandoId,
   } = useCandidaturas();
 
-  async function handleReenviar(id: number) {
-    const ok = await reenviar(id);
-    toast(
-      ok ? CANDIDATURA_MESSAGES.REENVIAR_SUCCESS : CANDIDATURA_MESSAGES.REENVIAR_ERROR,
-      ok ? "success" : "error"
-    );
-    return ok;
-  }
-
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#0F172A] text-slate-800 dark:text-slate-200 font-sans transition-colors duration-300 pb-24">
       <NavBar />
@@ -59,8 +50,15 @@ export default function MinhasCandidaturas() {
               <CandidaturaCard
                 key={candidatura.id}
                 candidatura={candidatura}
-                onReenviar={handleReenviar}
-                reenviandoId={reenviandoId}
+                reenviando={reenviandoId === candidatura.id}
+                onReenviar={async (id) => {
+                  const ok = await reenviar(id);
+                  toast(
+                    ok ? "Candidatura reenviada para análise." : "Não foi possível reenviar.",
+                    ok ? "success" : "error"
+                  );
+                  return ok;
+                }}
               />
             ))
           )}

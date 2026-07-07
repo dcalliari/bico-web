@@ -3,8 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useAuth } from "@/hooks/useAuth";
-import { listarMinhasCandidaturas } from "@/lib/api/client";
-import { mapFilterToBackendStatus } from "@/lib/mappers/candidatura-filter";
+import { listarMinhasCandidaturas, reenviarCandidatura } from "@/lib/api/client";
 import { mapCandidaturaDtoToUi } from "@/lib/mappers/candidatura-to-ui";
 import {
   CANDIDATURA_FILTER_ALL,
@@ -20,39 +19,17 @@ export function useCandidaturas() {
   const [loading, setLoading] = useState(true);
   const [reenviandoId, setReenviandoId] = useState<number | null>(null);
 
-  useEffect(() => {
-    async function loadCandidaturas() {
-      if (!isAuthenticated) {
-        setCandidaturas([]);
-        setLoading(false);
-        return;
-      }
-
-      setLoading(true);
-
-      try {
-        const backendStatus = mapFilterToBackendStatus(activeFilter);
-        const dtos = await listarMinhasCandidaturas({
-          page: 0,
-          size: 50,
-          status: backendStatus,
-        });
-
-        setCandidaturas(dtos.map(mapCandidaturaDtoToUi));
-      } catch {
-        setCandidaturas([]);
-      } finally {
-        setLoading(false);
-      }
+  const load = useCallback(async () => {
+    if (!isAuthenticated) {
+      setCandidaturas([]);
+      setLoading(false);
+      return;
     }
 
     setLoading(true);
 
     try {
-      const dtos = await listarMinhasCandidaturas({
-        page: 0,
-        size: 50,
-      });
+      const dtos = await listarMinhasCandidaturas({ page: 0, size: 50 });
       setCandidaturas(dtos.map(mapCandidaturaDtoToUi));
     } catch {
       setCandidaturas([]);
@@ -62,32 +39,15 @@ export function useCandidaturas() {
   }, [isAuthenticated]);
 
   useEffect(() => {
-    void loadCandidaturas();
-  }, [loadCandidaturas]);
+    void load();
+  }, [load]);
 
-  const reenviar = useCallback(async (id: number) => {
-    setReenviandoId(id);
-    try {
-      await reenviarCandidatura(id);
-      setCandidaturas((prev) =>
-        prev.map((candidatura) =>
-          candidatura.id === id
-            ? { ...candidatura, status: CANDIDATURA_STATUS.PENDENTE, motivo: undefined }
-            : candidatura
-        )
-      );
-      return true;
-    } catch {
-      return false;
-    } finally {
-      setReenviandoId(null);
-    }
-  }, []);
-
-  const filteredCandidaturas = useMemo(
-    () => filterCandidaturasByTab(candidaturas, activeFilter),
-    [candidaturas, activeFilter]
-  );
+  // Filtro no client sobre a lista completa: mantém os contadores do painel
+  // corretos independentemente da aba ativa.
+  const filteredCandidaturas = useMemo(() => {
+    if (activeFilter === CANDIDATURA_FILTER_ALL) return candidaturas;
+    return candidaturas.filter((candidatura) => candidatura.status === activeFilter);
+  }, [candidaturas, activeFilter]);
 
   const stats = useMemo(() => {
     const approved = candidaturas.filter(
@@ -102,6 +62,22 @@ export function useCandidaturas() {
 
     return { approved, pending, rejected };
   }, [candidaturas]);
+
+  const reenviar = useCallback(
+    async (id: number) => {
+      setReenviandoId(id);
+      try {
+        await reenviarCandidatura(id);
+        await load();
+        return true;
+      } catch {
+        return false;
+      } finally {
+        setReenviandoId(null);
+      }
+    },
+    [load]
+  );
 
   return {
     activeFilter,

@@ -73,6 +73,18 @@ export const HIST_APROVACAO_DECISAO_CONFIG: Record<HistAprovacaoDecisao, StatusC
     colorClass: "text-slate-600 dark:text-gray-400",
     bgClass: "bg-slate-100 dark:bg-slate-700/50",
   },
+  [HIST_APROVACAO_DECISAO.AGUARDANDO_N2]: {
+    label: "Aguardando N2",
+    icon: Clock,
+    colorClass: "text-[#2563EB] dark:text-[#3B82F6]",
+    bgClass: "bg-blue-100 dark:bg-blue-500/20",
+  },
+  [HIST_APROVACAO_DECISAO.AGUARDANDO_N3]: {
+    label: "Aguardando N3",
+    icon: Clock,
+    colorClass: "text-[#2563EB] dark:text-[#3B82F6]",
+    bgClass: "bg-blue-100 dark:bg-blue-500/20",
+  },
 };
 
 export const CANDIDATURA_FILTER_TABS: ReadonlyArray<{

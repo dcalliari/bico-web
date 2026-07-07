@@ -1,58 +1,72 @@
 import type { HistAprovacaoDto } from "@/lib/api/client";
 import { backendEnumToCode, formatBackendEnum } from "@/lib/mappers/backend-enum";
+import { formatBackendDate, parseBackendDate } from "@/lib/utils/backend-date";
 import {
   HIST_APROVACAO_DECISAO,
   type HistAprovacaoDecisao,
   type HistAprovacaoStep,
 } from "@/types/candidaturas";
 
+/**
+ * A API serializa a decisão como `{codigo, descricao}` com códigos curtos
+ * (A, R, P, N2, N3, D); nomes completos são aceitos por robustez com mocks.
+ */
 function mapDecisao(value: HistAprovacaoDto["decisao"]): HistAprovacaoDecisao {
-  const code = backendEnumToCode(value).toUpperCase();
+  switch (backendEnumToCode(value).toUpperCase()) {
+    case "A":
+    case "APROVADO":
+      return HIST_APROVACAO_DECISAO.APROVADA;
+    case "R":
+    case "REJEITADO":
+    case "REPROVADO":
+      return HIST_APROVACAO_DECISAO.REJEITADA;
+    case "D":
+    case "DEVOLVIDO":
+      return HIST_APROVACAO_DECISAO.DEVOLVIDA;
+    case "N2":
+    case "AGUARDANDO_N2":
+      return HIST_APROVACAO_DECISAO.AGUARDANDO_N2;
+    case "N3":
+    case "AGUARDANDO_N3":
+      return HIST_APROVACAO_DECISAO.AGUARDANDO_N3;
+    case "CRIADA":
+    case "SOLICITADA":
+      return HIST_APROVACAO_DECISAO.CRIADA;
+    default:
+      return HIST_APROVACAO_DECISAO.PENDENTE;
+  }
+}
 
-  if (code.includes("REJEIT") || code.includes("REPROV") || code.includes("NEGAD") || code.includes("RECUS")) {
-    return HIST_APROVACAO_DECISAO.REJEITADA;
-  }
-  if (code.includes("DEVOLV") || code.includes("RETORN")) {
-    return HIST_APROVACAO_DECISAO.DEVOLVIDA;
-  }
-  if (code.includes("APROV")) {
-    return HIST_APROVACAO_DECISAO.APROVADA;
-  }
-  if (code.includes("CRIA") || code.includes("SOLICIT") || code.includes("CANDIDAT") || code.includes("ABERT")) {
-    return HIST_APROVACAO_DECISAO.CRIADA;
-  }
-  return HIST_APROVACAO_DECISAO.PENDENTE;
+function stepDate(dto: HistAprovacaoDto): string | undefined {
+  return dto.dataAprovacao ?? dto.data;
 }
 
 function toTimestamp(data?: string): number {
-  if (!data) return 0;
-  const time = new Date(data).getTime();
-  return Number.isNaN(time) ? 0 : time;
-}
-
-function formatData(data?: string): string {
-  if (!data) return "Data não informada";
-  const date = new Date(data);
-  return Number.isNaN(date.getTime()) ? data : date.toLocaleString("pt-BR");
+  return parseBackendDate(data)?.getTime() ?? 0;
 }
 
 /** Converte a trilha de auditoria em passos de UI ordenados cronologicamente. */
 export function mapHistAprovacaoToUi(dtos: HistAprovacaoDto[]): HistAprovacaoStep[] {
-  return dtos
+  return [...dtos]
+    // Desempate por id: passos criados no mesmo instante mantêm a ordem real.
+    .sort((a, b) => {
+      const diff = toTimestamp(stepDate(a)) - toTimestamp(stepDate(b));
+      return diff !== 0 ? diff : (a.id ?? 0) - (b.id ?? 0);
+    })
     .map((dto, index) => {
       const nivel = formatBackendEnum(dto.nivel).trim();
       const autor = dto.autor?.trim();
       const motivo = dto.motivo?.trim();
+      const data = stepDate(dto);
 
       return {
-        id: String(dto.id ?? `${index}-${dto.data ?? ""}`),
+        id: String(dto.id ?? `${index}-${data ?? ""}`),
         decisao: mapDecisao(dto.decisao),
-        autor: autor && autor.length > 0 ? autor : "Sistema",
+        autor: autor && autor.length > 0 ? autor : undefined,
         nivel: nivel.length > 0 ? nivel : undefined,
-        dataLabel: formatData(dto.data),
-        timestamp: toTimestamp(dto.data),
+        dataLabel: data ? formatBackendDate(data) : "Data não informada",
+        timestamp: toTimestamp(data),
         motivo: motivo && motivo.length > 0 ? motivo : undefined,
       } satisfies HistAprovacaoStep;
-    })
-    .sort((a, b) => a.timestamp - b.timestamp);
+    });
 }

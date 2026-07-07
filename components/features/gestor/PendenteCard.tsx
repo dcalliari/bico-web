@@ -15,30 +15,40 @@ import {
 import type { CandidaturaPendenteDto } from "@/lib/api/client";
 import { formatBackendEnum } from "@/lib/mappers/backend-enum";
 
+type MotivoAction = "rejeitar" | "devolver";
+
 interface PendenteCardProps {
   item: CandidaturaPendenteDto;
   actionId: number | null;
   onAprovar: (id: number) => Promise<boolean>;
-  onRejeitar: (id: number, motive: string) => Promise<boolean>;
-  onDevolver: (id: number, motive: string) => Promise<boolean>;
+  onRejeitar: (id: number, motivo: string) => Promise<boolean>;
+  onDevolver: (id: number, motivo: string) => Promise<boolean>;
 }
 
+const MOTIVO_ACTION_CONFIG: Record<
+  MotivoAction,
+  { placeholder: string; confirmLabel: string }
+> = {
+  rejeitar: { placeholder: "Motivo da rejeição", confirmLabel: "Confirmar rejeição" },
+  devolver: { placeholder: "Motivo da devolução", confirmLabel: "Confirmar devolução" },
+};
+
 export function PendenteCard({ item, actionId, onAprovar, onRejeitar, onDevolver }: PendenteCardProps) {
-  const [showReject, setShowReject] = useState(false);
-  const [showReturn, setShowReturn] = useState(false);
-  const [motive, setMotive] = useState("");
+  const [motivoAction, setMotivoAction] = useState<MotivoAction | null>(null);
+  const [motivo, setMotivo] = useState("");
   const busy = actionId === item.id;
 
   async function handleAprovar() {
     await onAprovar(item.id);
   }
 
-  async function handleRejeitar() {
-    if (!motive.trim()) return;
-    const ok = await onRejeitar(item.id, motive.trim());
+  async function handleConfirmarMotivo() {
+    if (!motivoAction || !motivo.trim()) return;
+    const action = motivoAction === "rejeitar" ? onRejeitar : onDevolver;
+    const ok = await action(item.id, motivo.trim());
     if (ok) {
-      setShowReject(false);
-      setMotive("");
+      setMotivoAction(null);
+      setMotivo("");
     }
   }
 
@@ -55,7 +65,7 @@ export function PendenteCard({ item, actionId, onAprovar, onRejeitar, onDevolver
     <article className="rounded-xl border border-slate-200 dark:border-slate-700/50 bg-white dark:bg-[#1E293B] p-5 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-semibold text-slate-900 dark:text-white">{item.bico}</h2>
+          <h2 className="font-semibold text-slate-900 dark:text-white">{item.bicos}</h2>
           <p className="text-sm text-slate-500 dark:text-gray-400 mt-1">
             {item.bicoTipo} · candidato: {item.user}
           </p>
@@ -69,24 +79,7 @@ export function PendenteCard({ item, actionId, onAprovar, onRejeitar, onDevolver
         R$ {Number(item.bicoValor).toFixed(2)}
       </p>
 
-      {showReject ? (
-        <div className="mt-4 flex flex-col gap-2">
-          <Input
-            value={motive}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setMotive(e.target.value)}
-            placeholder="Motivo da rejeição"
-            className="h-10 rounded-lg border border-input bg-transparent px-3 py-2 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-input/30 md:text-sm"
-          />
-          <div className="flex gap-2">
-            <Button type="button" variant="destructive" disabled={busy} onClick={() => void handleRejeitar()}>
-              Confirmar rejeição
-            </Button>
-            <Button type="button" variant="outline" disabled={busy} onClick={() => setShowReject(false)}>
-              Cancelar
-            </Button>
-          </div>
-        </div>
-      ) : (
+      {motivoAction === null ? (
         <div className="mt-4 flex flex-wrap gap-2">
           <Button
             type="button"
@@ -98,69 +91,43 @@ export function PendenteCard({ item, actionId, onAprovar, onRejeitar, onDevolver
           </Button>
           <Button
             type="button"
+            variant="outline"
+            disabled={busy}
+            onClick={() => setMotivoAction("devolver")}
+            className="border-amber-500 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/10"
+          >
+            Devolver
+          </Button>
+          <Button
+            type="button"
             variant="destructive"
             disabled={busy}
-            onClick={() => setShowReject(true)}
+            onClick={() => setMotivoAction("rejeitar")}
           >
             Rejeitar
           </Button>
-          <Dialog
-            open={showReturn}
-            onOpenChange={(open) => {
-              setShowReturn(open);
-              if (!open) setMotive("");
-            }}
-          >
-            <DialogTrigger asChild>
-              <Button type="button" variant="outline" disabled={busy} onClick={() => setShowReturn(true)}>
-                Devolver
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-lg bg-white dark:bg-[#1E293B] border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 rounded-2xl">
-              <DialogHeader>
-                <DialogTitle className="text-slate-900 dark:text-white text-lg">Devolver candidatura</DialogTitle>
-                <DialogDescription className="text-slate-500 dark:text-gray-400">Informe o motivo para devolver esta candidatura ao fluxo anterior.</DialogDescription>
-              </DialogHeader>
-              <form
-                className="flex flex-col gap-4 pt-2"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  void handleDevolver();
-                }}
-              >
-                <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide" htmlFor={`motive-${item.id}`}>
-                  Motivo da devolução
-                </label>
-                <textarea
-                  id={`motive-${item.id}`}
-                  value={motive}
-                  onChange={(event) => setMotive(event.target.value)}
-                  required
-                  rows={4}
-                  placeholder="Descreva o motivo da devolução"
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800/50 px-3 py-2.5 text-sm text-slate-900 dark:text-slate-100 outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:border-blue-400 focus-visible:ring-2 focus-visible:ring-blue-400/50 dark:focus-visible:border-blue-500 dark:focus-visible:ring-blue-500/50 disabled:cursor-not-allowed disabled:opacity-50 resize-none"
-                />
-                <div className="flex gap-2 pt-2">
-                  <Button 
-                    type="submit" 
-                    disabled={busy || !motive.trim()}
-                    className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg h-10 transition-colors"
-                  >
-                    {busy ? "Processando..." : "Confirmar devolução"}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={busy}
-                    onClick={() => setShowReturn(false)}
-                    className="flex-1 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg h-10 transition-colors"
-                  >
-                    Cancelar
-                  </Button>
-                </div>
-              </form>
-            </DialogContent>
-          </Dialog>
+        </div>
+      ) : (
+        <div className="mt-4 flex flex-col gap-2">
+          <Input
+            value={motivo}
+            onChange={(e) => setMotivo(e.target.value)}
+            placeholder={MOTIVO_ACTION_CONFIG[motivoAction].placeholder}
+            className={AUTH_INPUT_CLASSNAME}
+          />
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={busy || !motivo.trim()}
+              onClick={() => void handleConfirmarMotivo()}
+            >
+              {MOTIVO_ACTION_CONFIG[motivoAction].confirmLabel}
+            </Button>
+            <Button type="button" variant="outline" disabled={busy} onClick={() => setMotivoAction(null)}>
+              Cancelar
+            </Button>
+          </div>
         </div>
       )}
     </article>

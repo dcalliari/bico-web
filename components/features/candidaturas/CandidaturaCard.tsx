@@ -2,26 +2,19 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { CandidaturaDetalheDialog } from "@/components/features/candidaturas/CandidaturaDetalheDialog";
 import { CANDIDATURA_STATUS_CONFIG } from "@/lib/constants/candidaturas";
 import { CANDIDATURA_STATUS, type Candidatura } from "@/types/candidaturas";
-import { Clock, MapPin, Star } from "lucide-react";
+import { Clock, MapPin, RotateCcw, Star } from "lucide-react";
 
 interface CandidaturaCardProps {
   candidatura: Candidatura;
-  onReenviar?: (id: number) => Promise<boolean>;
-  reenviandoId?: number | null;
+  onReenviar: (id: number) => Promise<boolean>;
+  reenviando: boolean;
 }
 
-export function CandidaturaCard({ candidatura, onReenviar, reenviandoId }: CandidaturaCardProps) {
+export function CandidaturaCard({ candidatura, onReenviar, reenviando }: CandidaturaCardProps) {
   const statusConfig = CANDIDATURA_STATUS_CONFIG[candidatura.status];
   const StatusIcon = statusConfig.icon;
   const isRejected = candidatura.status === CANDIDATURA_STATUS.REPROVADO;
-  const isDevolvido = candidatura.status === CANDIDATURA_STATUS.DEVOLVIDO;
-  const isReenviando = reenviandoId === candidatura.id;
-  const showMotivo = (isRejected || isDevolvido) && candidatura.motivo;
-
-  async function handleReenviar() {
-    if (!onReenviar || isReenviando) return;
-    await onReenviar(candidatura.id);
-  }
+  const isDevolvida = candidatura.status === CANDIDATURA_STATUS.DEVOLVIDO;
 
   return (
     <div
@@ -94,6 +87,17 @@ export function CandidaturaCard({ candidatura, onReenviar, reenviandoId }: Candi
           <span className="text-[17px] font-extrabold text-[#F97316] tracking-tight tabular-nums">
             R$ {candidatura.valor.toFixed(2)}
           </span>
+          {isDevolvida && (
+            <button
+              type="button"
+              disabled={reenviando}
+              onClick={() => void onReenviar(candidatura.id)}
+              className="flex items-center gap-1 h-8 px-3.5 text-[12px] font-semibold bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-white rounded-lg shadow-sm shadow-amber-500/20 transition-all"
+            >
+              <RotateCcw size={14} />
+              {reenviando ? "Reenviando..." : "Reenviar"}
+            </button>
+          )}
           <CandidaturaDetalheDialog candidatura={candidatura} />
         </div>
       </div>

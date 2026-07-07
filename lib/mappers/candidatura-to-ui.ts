@@ -1,32 +1,30 @@
 import { CANDIDATURA_STATUS, type Candidatura } from "@/types/candidaturas";
 
-import type { BackendCandidaturaStatus, CandidaturasDto } from "@/lib/api/client";
+import type { CandidaturasDto } from "@/lib/api/client";
 import { backendEnumToCode } from "@/lib/mappers/backend-enum";
+import { formatBackendDate } from "@/lib/utils/backend-date";
 
 const DEFAULT_BAIRRO = "Belém, PA";
 
+/**
+ * A API serializa o status como `{codigo, descricao}` com códigos curtos
+ * (P, N2, N3, A, R, D); os nomes completos são aceitos por robustez.
+ */
 function mapBackendStatusToUi(status: CandidaturasDto["status"]) {
-  const code = backendEnumToCode(status) as BackendCandidaturaStatus;
-  switch (code) {
+  switch (backendEnumToCode(status).toUpperCase()) {
+    case "A":
     case "APROVADO":
       return CANDIDATURA_STATUS.APROVADO;
+    case "R":
     case "REJEITADO":
       return CANDIDATURA_STATUS.REPROVADO;
+    case "D":
     case "DEVOLVIDO":
       return CANDIDATURA_STATUS.DEVOLVIDO;
-    case "PENDENTE":
-    case "AGUARDANDO_N2":
-    case "AGUARDANDO_N3":
-      return CANDIDATURA_STATUS.PENDENTE;
     default:
+      // P, N2 e N3: a candidatura segue em análise em algum nível.
       return CANDIDATURA_STATUS.PENDENTE;
   }
-}
-
-function formatBackendDate(dateTime: string): string {
-  const date = new Date(dateTime);
-  if (Number.isNaN(date.getTime())) return dateTime;
-  return date.toLocaleString("pt-BR");
 }
 
 export function mapCandidaturaDtoToUi(dto: CandidaturasDto): Candidatura {

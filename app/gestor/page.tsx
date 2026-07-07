@@ -60,13 +60,13 @@ export default function GestorPage() {
                   toast(ok ? "Candidatura aprovada." : "Não foi possível aprovar.", ok ? "success" : "error");
                   return ok;
                 }}
-                onRejeitar={async (id, motive) => {
-                  const ok = await rejeitar(id, motive);
+                onRejeitar={async (id, motivo) => {
+                  const ok = await rejeitar(id, motivo);
                   toast(ok ? "Candidatura rejeitada." : "Não foi possível rejeitar.", ok ? "success" : "error");
                   return ok;
                 }}
-                onDevolver={async (id, motive) => {
-                  const ok = await devolver(id, motive);
+                onDevolver={async (id, motivo) => {
+                  const ok = await devolver(id, motivo);
                   toast(ok ? "Candidatura devolvida." : "Não foi possível devolver.", ok ? "success" : "error");
                   return ok;
                 }}

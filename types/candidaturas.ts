@@ -30,6 +30,8 @@ export const HIST_APROVACAO_DECISAO = {
   DEVOLVIDA: "devolvida",
   REJEITADA: "rejeitada",
   PENDENTE: "pendente",
+  AGUARDANDO_N2: "aguardando_n2",
+  AGUARDANDO_N3: "aguardando_n3",
 } as const;
 
 export type HistAprovacaoDecisao =
@@ -38,7 +40,8 @@ export type HistAprovacaoDecisao =
 export interface HistAprovacaoStep {
   id: string;
   decisao: HistAprovacaoDecisao;
-  autor: string;
+  /** A API não expõe o autor do passo; presente apenas em dados mockados. */
+  autor?: string;
   nivel?: string;
   dataLabel: string;
   timestamp: number;

@@ -40,9 +40,11 @@ export function HistAprovacaoTimeline({ steps }: HistAprovacaoTimelineProps) {
                 )}
               </div>
 
-              <p className="text-sm font-medium text-slate-700 dark:text-gray-300 mt-0.5">
-                {step.autor}
-              </p>
+              {step.autor && (
+                <p className="text-sm font-medium text-slate-700 dark:text-gray-300 mt-0.5">
+                  {step.autor}
+                </p>
+              )}
               <p className="text-xs text-slate-500 dark:text-gray-400 mt-0.5">
                 {step.dataLabel}
               </p>
